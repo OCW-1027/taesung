@@ -2612,11 +2612,13 @@ function brokerPl(h){
   var cost=h.avgDisp*h.sh;                 // 증권사 기준 취득액
   return Math.trunc((h.mv||0)-cost);       // 증권사 표시 평가손익 (절사)
 }
-function brokerPlTotal(){
+function brokerPlSum(list){
+  // avgDisp가 있는 종목은 증권사 표시 기준, 없는 종목(미국주식 등 증권사가 실제 취득가로 표시)은 시스템 값
   var t=0, any=false;
-  (D.holdJP||[]).forEach(function(h){ var v=brokerPl(h); if(v!==null){ t+=v; any=true; } });
+  (list||[]).forEach(function(h){ var v=brokerPl(h); if(v!==null){ any=true; t+=v; } else { t+=(h.mv||0)-(h.tc||0); } });
   return any?t:null;
 }
+function brokerPlTotal(){ return brokerPlSum((D.holdJP||[]).concat(D.holdUS||[])); }
 function rSec(){const c=calc();const jpT=c.jpMv;
   var xirrResult=calcXIRR();
   var xirrOK=!!(xirrResult&&!xirrResult.noSolution);
@@ -2643,7 +2645,7 @@ function rSec(){const c=calc();const jpT=c.jpMv;
   <div class="pn"><div class="ph"><span>가) 일본</span><button class="bt" onclick="addHoldJP()">+ 종목추가</button></div><div style="overflow-x:auto"><table style="min-width:900px">
     <thead><tr><th>코드</th><th>종목명</th><th class="r">수량</th><th class="r">매수금액</th><th class="r">수수료</th><th class="r">취득원가</th><th class="r">BEP</th><th class="r">현재가</th><th class="r">평가액</th><th class="r">손익</th><th class="r">수익률</th><th></th></tr></thead>
     <tbody>${D.holdJP.map((h,i)=>{const pl=h.mv-h.tc,rr=h.tc?(pl/h.tc*100):0;return`<tr class="${i%2?'a':''}"><td class="b bl">${h.tk}</td><td>${h.nm}</td><td class="r m">${fm(h.sh)}</td><td class="r m">${fm(h.buyAmt)}</td><td class="r m mu">${fm(h.fee)}</td><td class="r m b">${fm(h.tc)}</td><td class="r m">${fm(h.bep)}</td><td class="r m">${h.cp?fm(h.cp):'-'}</td><td class="r m b">${fm(h.mv)}</td><td class="r">${bg(pl)}${(function(){var b=brokerPl(h);if(b===null||b===pl)return '';return '<div style="font-size:9px;color:#94a3b8;margin-top:1px" title="증권사 표시 평균단가 '+h.avgDisp+' 기준">증권사 '+fm(b)+'</div>';})()}</td><td class="r m ${pl>=0?'gn':'rd'}">${rr.toFixed(2)}%</td><td><button class="del" onclick="editHoldJP(${h.id})" style="color:#2563eb;margin-right:4px">✏️</button><button class="del" onclick="delHoldJP(${h.id})">✕</button></td></tr>`;}).join('')}</tbody>
-    <tr class="t"><td colspan="3" class="r">합계</td><td class="r m">${fm(D.holdJP.reduce((s,h)=>s+h.buyAmt,0))}</td><td class="r m">${fm(D.holdJP.reduce((s,h)=>s+h.fee,0))}</td><td class="r m">${fm(c.jpC)}</td><td colspan="2"></td><td class="r m">${fm(c.jpMv)}</td><td class="r">${bg(c.jpMv-c.jpC)}${(function(){var b=brokerPlTotal();if(b===null||b===(c.jpMv-c.jpC))return '';return '<div style="font-size:9px;color:#94a3b8;margin-top:1px">증권사 '+fm(b)+'</div>';})()}</td><td class="r m">${((c.jpMv-c.jpC)/c.jpC*100).toFixed(2)}%</td><td></td></tr>
+    <tr class="t"><td colspan="3" class="r">합계</td><td class="r m">${fm(D.holdJP.reduce((s,h)=>s+h.buyAmt,0))}</td><td class="r m">${fm(D.holdJP.reduce((s,h)=>s+h.fee,0))}</td><td class="r m">${fm(c.jpC)}</td><td colspan="2"></td><td class="r m">${fm(c.jpMv)}</td><td class="r">${bg(c.jpMv-c.jpC)}${(function(){var b=brokerPlSum(D.holdJP);if(b===null||b===(c.jpMv-c.jpC))return '';return '<div style="font-size:9px;color:#94a3b8;margin-top:1px">증권사 '+fm(b)+'</div>';})()}</td><td class="r m">${((c.jpMv-c.jpC)/c.jpC*100).toFixed(2)}%</td><td></td></tr>
   </table></div></div>
   <div class="pn"><div class="ph"><span>나) 미국</span><button class="bt" onclick="addHoldUS()">+ 종목추가</button></div><table>
     <thead><tr><th>코드</th><th>종목명</th><th class="r">수량</th><th class="r">취득원가</th><th class="r">현재가(USD)</th><th class="r">환율</th><th class="r">평가액</th><th class="r">손익</th><th class="r">수익률</th><th></th></tr></thead>
