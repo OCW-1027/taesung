@@ -116,3 +116,20 @@ tr.a{background:#f8f9fb}tr.t{background:#f1f3f6;font-weight:700}
   .ni{position:relative}
   .ni:active::after{content:attr(title);position:absolute;left:52px;top:50%;transform:translateY(-50%);background:#1e293b;color:#fff;padding:4px 10px;border-radius:4px;font-size:11px;white-space:nowrap;z-index:100}
 }
+
+/* 휴대폰(640px 이하): 왼쪽 아이콘 메뉴 → 아래 탭 줄, 카드 2열, 표는 칸 안에서 가로 스크롤 (jpn-finance-demo와 동일) */
+@media(max-width:640px){
+  .nav{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-top:1px solid #334155;z-index:120}
+  .nav-hd{display:none}
+  .ni{flex:0 0 auto;flex-direction:column;gap:1px;padding:5px 9px;border-left:0;border-top:3px solid transparent;font-size:10px;min-width:62px;justify-content:center;text-align:center}
+  .ni span:first-child{font-size:17px}
+  .ni span:last-child{display:block!important;white-space:nowrap}
+  .ni.on{border-left-color:transparent;border-top-color:#60a5fa}
+  .ni:active::after{content:none}
+  .main{margin-left:0!important;padding:14px 12px 84px!important;max-height:none}
+  .pn{overflow-x:auto}
+  .cards{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  .cd{padding:9px 10px!important}
+  .cd .v{font-size:14.5px!important}
+  #calc{bottom:84px!important}
+}

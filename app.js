@@ -5055,6 +5055,8 @@ function go(p){
   if(p==='rpt'){setTimeout(restoreRptEdits,100);}
   if(p==='dash'){var tc=document.getElementById('trendChart');if(tc)tc.innerHTML=renderTrendChart('month');}
   document.querySelectorAll('.ni').forEach(el=>el.classList.toggle('on',el.dataset.page===p));
+  // 휴대폰(아래 탭 줄): 선택한 메뉴가 보이게, 새 화면은 맨 위부터
+  if(window.innerWidth<=640){var _on=document.querySelector('.ni.on');if(_on&&_on.scrollIntoView)_on.scrollIntoView({block:'nearest',inline:'center'});window.scrollTo(0,0);}
   // Tab events
   document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',function(){
     document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));this.classList.add('on');
