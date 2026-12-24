@@ -487,7 +487,7 @@ function refreshSnapshot(){
 function saveSnapshot(){
   if(!D.snapshots)D.snapshots=[];
   const c=calc();
-  const today=new Date().toISOString().slice(0,10);
+  const _n=new Date(),today=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0')+'-'+String(_n.getDate()).padStart(2,'0'); // 일본시간 기준 (UTC면 오전 9시 전에 어제 날짜로 기록됨)
   // Max 1 snapshot per day (update if exists)
   const idx=D.snapshots.findIndex(s=>s.dt===today);
   const snap={dt:today,totA:c.totA,bb:c.bb,secBal:c.secBal,secDep:c.secDep,allMv:c.allMv,allPl:c.allPl,rpl:c.rpl,fxJpy:c.fxJpy||0,otherA:c.totA-c.bb-c.secBal,fy:curFY()};
@@ -771,9 +771,14 @@ function viewReceipt(slipId,idx){
 async function doFbUpload(){
   if(!fbReady){alert('Firebase가 연결되지 않았습니다.\n페이지를 새로고침하세요.');return;}
   try{
-    await fbSave();
-    alert('서버에 업로드 완료!');
-  }catch(e){alert('업로드 실패: '+e.message);}
+    // 저장 후 서버에서 다시 읽어 확인 (이전에는 실패해도 「완료」로 표시됨)
+    var _at=new Date().toISOString();
+    await db.collection(FB_COL).doc(FB_DOC).set({data:JSON.stringify(D),settings:JSON.stringify(SET),updatedAt:_at,device:navigator.userAgent.slice(0,50)});
+    var _chk=await db.collection(FB_COL).doc(FB_DOC).get({source:'server'});
+    if(!_chk.exists||_chk.data().updatedAt!==_at) throw new Error('서버에 저장된 내용이 이 기기와 다릅니다');
+    alert('서버에 업로드 완료 (전표 '+D.journals.length+'건 확인)');
+    if(typeof uiCheckSync==='function') uiCheckSync();
+  }catch(e){alert('업로드 실패: '+e.message+'\n서버 데이터는 바뀌지 않았을 수 있습니다. 다시 시도해 주세요.');}
 }
 
 async function doFbDownload(){
@@ -3042,7 +3047,7 @@ function rSet(){return `<div class="pt">설정</div>
     <button class="bt" onclick="doFbUpload()" style="background:#d97706">📤 서버에 업로드</button>
     <button class="bt" onclick="doFbDownload()" style="background:#2563eb">📥 서버에서 다운로드</button>
   </div>
-  <div style="font-size:10px;color:#94a3b8;margin-top:6px">💡 자동 동기화: 전표 저장 시 자동으로 서버에 업로드됩니다</div><button class="bt gh" onclick="showDiag()" style="font-size:9px;margin-top:6px">🔍 데이터 진단</button></div></div>
+  <div style="font-size:10px;color:#94a3b8;margin-top:6px">💡 저장은 이 기기에만 됩니다. 서버에는 「업로드」를 눌러야 올라갑니다</div><button class="bt gh" onclick="showDiag()" style="font-size:9px;margin-top:6px">🔍 데이터 진단</button></div></div>
   <div class="sc"><h4>📅 월차 마감</h4>
   <div style="font-size:11px;color:#64748b;margin-bottom:8px">현재 재무상태를 월별로 저장합니다. 매월 말에 실행하세요.</div>
   <div style="font-size:10px;color:#d97706;margin-bottom:8px;background:#fffbeb;padding:6px 10px;border-radius:4px">⚠️ 결산(5월) 시 유가증권 → 📋 결산조정(평가손익전표) 버튼으로 평가손익 전표를 반드시 생성하세요</div>
@@ -5069,6 +5074,7 @@ function go(p){
 
 function rBSTab(){
   const d=dynamicFS();
+  var _bsMV=d.secMV+(d.fxDep?0:calc().fxJpy); // 130 장부가에 달러 예수금이 들어 있으므로 시가에도 포함해 비교
   // Dynamic asset items (exclude 110, 191, 130 which are shown separately)
   var _e=d.bsEnd;
   var extraAssets='';
@@ -5087,7 +5093,7 @@ function rBSTab(){
   (d.fxDep!==0?'<div class="fr"><span>외화증권예수금</span><span class="m">'+fm(d.fxDep)+'</span></div>':'')+
   '<div class="fr b tl"><span>현금·예금계</span><span class="m">'+fm(d.cashT)+'</span></div>'+
   '<div class="fr"><span>유가증권(장부가)</span><span class="m">'+fm(d.secBookVal)+'</span></div>'+
-  (isCurFYOpen()?'<div class="fr" style="font-size:10px;color:#64748b"><span>　※시가평가 '+fm(d.secMV)+' (미실현 '+fys(d.secMV-d.secBookVal)+')</span><span></span></div>':'<div class="fr" style="font-size:10px;color:#64748b"><span>　※결산확정 장부가 (과거 회기)</span><span></span></div>')+
+  (isCurFYOpen()?'<div class="fr" style="font-size:10px;color:#64748b"><span>　※시가평가 '+fm(_bsMV)+' (달러 예수금 포함, 미실현 '+fys(_bsMV-d.secBookVal)+')</span><span></span></div>':'<div class="fr" style="font-size:10px;color:#64748b"><span>　※결산확정 장부가 (과거 회기)</span><span></span></div>')+
   extraAssets+'<div class="fr b tl" style="color:#2563eb;font-size:14px"><span>자산합계</span><span class="m">'+fm(d.totA)+'</span></div></div>'+
   '<div class="pn" style="padding:14px"><div style="text-align:center;font-size:14px;font-weight:700;color:#d97706;margin-bottom:10px">【부채】</div>'+
   liabItems+
