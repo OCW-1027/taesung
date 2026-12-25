@@ -121,7 +121,7 @@ function ask(){
 }
 function stay(){var q=$('#uExit');if(q)q.remove();exiting=false;var s=H.state;if(!s||s.x)H.pushState({i:V.i,n:1,d:0,p:V.p,t:V.t},'');btn();}
 function ended(){
-  exiting=false;var q=box('<div class="end"><b>SkyDesk Finance</b><h3>종료했습니다</h3><p>이 창을 닫으셔도 됩니다.</p><div><button class="pri" data-x="stay">다시 열기</button></div></div>');q.className='full';
+  exiting=false;var q=box('<div class="end"><b>Liberaura Finance</b><h3>종료했습니다</h3><p>이 창을 닫으셔도 됩니다.</p><div><button class="pri" data-x="stay">다시 열기</button></div></div>');q.className='full';
   q.onclick=function(e){if(e.target.closest('[data-x]'))stay();};
   try{window.close();}catch(e){}   // 앱으로 열었을 때는 창이 닫히고, 브라우저 탭에서는 위 안내가 남음
 }

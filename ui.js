@@ -1,4 +1,4 @@
-/* SkyDesk Finance 화면 — 보여주기만 담당. 전표·잔액·종목 데이터를 쓰지 않음 */
+/* Liberaura Finance 화면 — 보여주기만 담당. 전표·잔액·종목 데이터를 쓰지 않음 */
 (function(){
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s);}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
@@ -16,7 +16,7 @@ var FSTABS=[['pl','손익계산서'],['bs','대차대조표'],['trial','시산�
 
 /* ── 틀: 위쪽 메뉴, 하위 탭, 휴대폰 아래 메뉴 ── */
 var top=document.createElement('header');top.className='ab';
-top.innerHTML='<div class="ab1"><button class="brand" data-a="go" data-p="dash"><b>SkyDesk <span>Finance</span></b><small>'+esc(SITE.company)+'</small>'+(SITE.demo?'<em>시연</em>':'')+'</button><div class="grps">'+MENU.map(function(g){return '<button data-a="go" data-p="'+g[1][0][0]+'" data-g="'+g[0]+'">'+g[0]+'</button>';}).join('')+'</div>'+
+top.innerHTML='<div class="ab1"><button class="brand" data-a="go" data-p="dash"><b>Liberaura <span>Finance</span></b><small>'+esc(SITE.company)+'</small>'+(SITE.demo?'<em>시연</em>':'')+'</button><div class="grps">'+MENU.map(function(g){return '<button data-a="go" data-p="'+g[1][0][0]+'" data-g="'+g[0]+'">'+g[0]+'</button>';}).join('')+'</div>'+
   '<div class="abr"><button class="u-sync" data-a="sync" data-s="wait"><em style="font-style:normal"></em></button><button class="abtn" data-a="find" aria-label="찾기">'+ic('find')+'<span class="tx">찾기</span><kbd>Ctrl K</kbd></button><div id="uFY"></div><div class="u-me"><button class="abtn" data-a="me" aria-label="내 계정">'+ic('user')+'<span>'+esc(SITE.name)+'</span></button></div></div></div><div class="ab2" role="tablist" hidden></div>';
 $('.app').insertBefore(top,$('.main'));
 var mb=document.createElement('nav');mb.className='u-mb';

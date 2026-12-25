@@ -1,6 +1,6 @@
 {
-  "name": "SkyDesk Finance",
-  "short_name": "SkyDesk Finance",
+  "name": "Liberaura Finance",
+  "short_name": "Liberaura",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SkyDesk Finance -->
+<!-- Liberaura Finance -->
 <html lang="ko" class="locked">
 <head>
 <meta charset="UTF-8">
@@ -12,21 +12,21 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="SkyDesk Finance">
+<meta name="apple-mobile-web-app-title" content="Liberaura Finance">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<title>SkyDesk Finance</title>
+<title>Liberaura Finance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1798280000">
-<link rel="stylesheet" href="ui.css?v=1798280000">
+<link rel="stylesheet" href="style.css?v=1798290000">
+<link rel="stylesheet" href="ui.css?v=1798290000">
 </head>
 <body>
 <div id="gate">
-  <div class="lgside"><img class="lgimg" src="login.webp" alt=""><div class="lgbrand"><div class="lgbn">SkyDesk <span>Finance</span></div><div class="lgbs">Accounting, Treasury, Securities, Reporting</div></div></div>
+  <div class="lgside"><img class="lgimg" src="login.webp" alt=""><div class="lgbrand"><div class="lgbn">Liberaura <span>Finance</span></div><div class="lgbs">Accounting, Treasury, Securities, Reporting</div></div></div>
   <div class="lgpane"><div class="lgbox">
-    <div class="lghead"><svg class="lgmark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0f2e57"/><path transform="rotate(45 20 20)" d="M20 6.5c1.1 0 1.9 1.1 1.9 2.5v7l9.6 5.6v2.8l-9.6-2.9v5.8l2.8 2.1v2.3l-4.7-1.3-4.7 1.3v-2.3l2.8-2.1v-5.8l-9.6 2.9v-2.8l9.6-5.6v-7c0-1.4.8-2.5 1.9-2.5z" fill="#fff"/></svg><div><div class="lgt">SkyDesk Finance</div><div class="lgst" id="gateCo"></div></div></div>
+    <div class="lghead"><svg class="lgmark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#0f2e57"/><path transform="rotate(45 20 20)" d="M20 6.5c1.1 0 1.9 1.1 1.9 2.5v7l9.6 5.6v2.8l-9.6-2.9v5.8l2.8 2.1v2.3l-4.7-1.3-4.7 1.3v-2.3l2.8-2.1v-5.8l-9.6 2.9v-2.8l9.6-5.6v-7c0-1.4.8-2.5 1.9-2.5z" fill="#fff"/></svg><div><div class="lgt">Liberaura Finance</div><div class="lgst" id="gateCo"></div></div></div>
     <h2>로그인</h2>
     <button class="lgbtn" id="gateBtn"><i><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590a14.500 14.500 0 0 1 0-9.180l-7.980-6.190a24 24 0 0 0 0 21.560l7.980-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg></i>Google 계정으로 로그인</button>
     <label class="lgchk"><input type="checkbox" id="gateKeep" checked> 이 기기에서 로그인 유지</label>
@@ -50,24 +50,24 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="config.js?v=1798280000"></script>
+<script src="config.js?v=1798290000"></script>
 <script>
 var db=null;
 if(SITE.firebase&&typeof firebase!=='undefined'){firebase.initializeApp(SITE.firebase);db=firebase.firestore();}
 </script>
 
-<script src="data.js?v=1798280000"></script>
-<script src="lang.js?v=1798280000"></script>
-<script src="app.js?v=1798280000"></script>
-<script src="ui.js?v=1798280000"></script>
-<script src="nav.js?v=1798280000"></script>
-<script src="auth.js?v=1798280000"></script>
+<script src="data.js?v=1798290000"></script>
+<script src="lang.js?v=1798290000"></script>
+<script src="app.js?v=1798290000"></script>
+<script src="ui.js?v=1798290000"></script>
+<script src="nav.js?v=1798290000"></script>
+<script src="auth.js?v=1798290000"></script>
 
 <!-- PIN Lock Screen -->
 <div id="lockScreen" style="display:none!important;position:fixed;inset:0;background:linear-gradient(135deg,#1e293b,#0f172a);z-index:9999;display:flex;align-items:center;justify-content:center">
   <div style="text-align:center;color:#fff">
     <div style="font-size:40px;margin-bottom:12px">🔒</div>
-    <div style="font-size:18px;font-weight:700;margin-bottom:4px">SkyDesk Finance</div>
+    <div style="font-size:18px;font-weight:700;margin-bottom:4px">Liberaura Finance</div>
     <div style="font-size:12px;color:#94a3b8;margin-bottom:24px" id="lockMsg">PIN을 입력하세요</div>
     <div style="display:flex;gap:8px;justify-content:center;margin-bottom:16px">
       <span class="pin-dot" id="pd0"></span><span class="pin-dot" id="pd1"></span>

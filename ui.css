@@ -1,4 +1,4 @@
-/* SkyDesk Finance 화면 — SkyDesk Works와 같은 색·글꼴·배치. style.css 위에 덧씌움. 데이터·계산과 무관 */
+/* Liberaura Finance 화면 — 같은 색·글꼴·배치. style.css 위에 덧씌움. 데이터·계산과 무관 */
 :root{
   --ground:#f2f4f7;--surface:#fff;--sunk:#f6f8fb;--field:#fff;--ink:#162231;--ink2:#48566a;--ink3:#5d6979;
   --rule:#e2e6ec;--rule2:#c9d1dc;--ai:#1d4f91;--ai-h:#173f75;--ai-weak:#e8f0fa;--on-ai:#fff;
@@ -188,7 +188,7 @@ input,select,textarea{background:var(--field);color:var(--ink);border-color:var(
 .u-pal .o span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.u-pal .o small{color:var(--ink3);font-size:12.5px;white-space:nowrap}
 .u-pal .n{padding:26px;text-align:center;color:var(--ink3)}
 
-/* 로그인 (SkyDesk Works와 같은 화면) */
+/* 로그인 (같은 화면) */
 #gate{position:fixed;inset:0;z-index:500;display:none;background:#fff;color:#162231;color-scheme:light}
 .locked #gate{display:flex}.locked .app,.locked .u-mb{visibility:hidden}
 .lgside{position:relative;flex:1 1 58%;min-width:0;overflow:hidden;background:#0b1f3a}
@@ -249,5 +249,5 @@ input,select,textarea{background:var(--field);color:var(--ink);border-color:var(
 }
 /* 운용보고서는 인쇄물이므로 어두운 화면에서도 흰 종이 */
 :root[data-theme=dark] #M.paper{--ground:#f2f4f7;--surface:#fff;--sunk:#f6f8fb;--field:#fff;--ink:#162231;--ink2:#48566a;--ink3:#5d6979;--rule:#e2e6ec;--rule2:#c9d1dc;--ai:#1d4f91;--ai-h:#173f75;--ai-weak:#e8f0fa;--on-ai:#fff;--loss:#c8281c;--gain:#177a55;color:var(--ink);color-scheme:light}
-@media(max-width:379px){.u-back:not([hidden])~.brand b span{display:none}}
+@media(max-width:379px){.brand small{display:none!important}.brand em{margin-left:0}.u-back:not([hidden])~.brand b span{display:none}}
 @media print{.ab,.u-mb,.u-pal,#gate{display:none!important}.main{margin:0!important;padding:0!important;height:auto}}
