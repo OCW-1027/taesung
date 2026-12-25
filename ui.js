@@ -54,7 +54,6 @@ go=function(p){
   _go(p);setNav(p);$('.main').scrollTop=0;
   $('#uFY').innerHTML=fySelector();$$('#uFY option').forEach(function(o){o.textContent=o.textContent.replace(/\s*\(.*/,'');});
   if(p==='slip')afterSlip();
-  if(p==='gl'){var ib=$('#M .ib');if(ib)ib.textContent='제'+curFY()+'기에 늘고 줄어든 금액입니다(전기에서 넘어온 잔액은 재무제표의 대차대조표에서 확인). 계정을 누르면 내역이 나옵니다.';}
   if(p==='jrn')[['jrn_mo','모든 달'],['jrn_acct','모든 계정'],['jrn_vendor','모든 거래처']].forEach(function(x){var e=document.getElementById(x[0]);if(e&&e.options[0])e.options[0].textContent=x[1];});
   if(p==='dash')drawTrend();
 };

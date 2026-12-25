@@ -1969,131 +1969,88 @@ function calcSlipTax(sel){
 function acctNm(c){return tAcct(c);}
 
 // ===== GENERAL LEDGER (총계정원장) =====
+/* ===== 원장 공통 계산 (총계정원장·상세 창·엑셀·시산표가 같이 씀) =====
+   기준(2026-07-30): 전표는 선택한 회기 것만 보여 줌. 자산·부채·순자산은 전기 잔액을 이월하고, 수익·비용은 회기마다 0에서 시작.
+   이월이익잉여금은 전표가 아니라 이전 회기 순이익 누계(retainedCarry)로 계산하므로 311에 더함 */
+function glIsDb(a){return a.g==='자산'||a.g==='비용';}
+function glIsPL(a){return a.g==='수익'||a.g==='비용';}
+function glPeriod(mo){ // mo: 'all' 또는 '06'~'05' → 선택 회기 안의 기간
+  var r=fyRange(curFY());
+  if(!mo||mo==='all') return {start:r.start,end:r.end,all:true};
+  var y=parseInt(r.start.slice(0,4))+(parseInt(mo)>=6?0:1),ym=y+'-'+mo;
+  return {start:ym+'-01',end:ym+'-'+String(new Date(y,parseInt(mo),0).getDate()).padStart(2,'0'),all:false};
+}
+function glOpen(a,start){ // start 전날까지의 잔액 (계정 본래 방향이 +)
+  var from=glIsPL(a)?fyRange(curFY()).start:'0',dr=0,cr=0;
+  D.journals.forEach(function(j){
+    if(j.dr!==a.c&&j.cr!==a.c)return;
+    var d=jFullDate(j);if(d<from||d>=start)return;
+    if(j.dr===a.c)dr+=j.amt;if(j.cr===a.c)cr+=j.amt;
+  });
+  return (glIsDb(a)?dr-cr:cr-dr)+(a.c==='311'?retainedCarry():0);
+}
+function glLedger(mo){ // 계정별 이월·차변·대변·잔액. 움직임이 없어도 이월 잔액이 있으면 포함
+  var p=glPeriod(mo),m={},n=0;
+  D.journals.forEach(function(j){
+    var d=jFullDate(j);if(d<p.start||d>p.end)return;n++;
+    [['dr',j.dr],['cr',j.cr]].forEach(function(x){var v=m[x[1]]||(m[x[1]]={dr:0,cr:0,entries:[]});v[x[0]]+=j.amt;v.entries.push({id:j.id,no:j.no,desc:j.desc||'',dt:jDispDate(j),k:jSortKey(j),dr:x[0]==='dr'?j.amt:0,cr:x[0]==='cr'?j.amt:0});});
+  });
+  var rows=D.accts.slice().sort(function(a,b){return a.c.localeCompare(b.c);}).map(function(a){
+    var v=m[a.c]||{dr:0,cr:0,entries:[]},o=glOpen(a,p.start),db=glIsDb(a),bal=o;
+    v.entries.sort(function(x,y){return x.k.localeCompare(y.k);}).forEach(function(e){bal+=db?e.dr-e.cr:e.cr-e.dr;e.bal=bal;});
+    return {a:a,code:a.c,name:a.k,g:a.g,open:o,dr:v.dr,cr:v.cr,bal:bal,entries:v.entries};
+  }).filter(function(x){return x.open||x.entries.length;});
+  return {p:p,n:n,rows:rows,carryName:p.all?'전기이월':'전월이월'};
+}
+function glBodyHtml(mo){
+  var L=glLedger(mo),T={},f=curFY();
+  if(!L.rows.length) return '<div style="text-align:center;padding:40px;color:#64748b">해당 기간에 표시할 잔액이나 전표가 없습니다.</div>';
+  L.rows.forEach(function(x){T[x.g]=(T[x.g]||0)+x.bal;});
+  var A=T['자산']||0,B=T['부채']||0,C=T['순자산']||0,P=(T['수익']||0)-(T['비용']||0),df=A-B-C-P;
+  var h='<div class="ib">'+(L.p.all?'제'+f+'기':parseInt(mo)+'월')+' 전표 '+L.n+'건. 자산·부채·순자산은 '+L.carryName+'을 더한 잔액이고, 수익·비용은 제'+f+'기 누계입니다. 계정을 누르면 내역이 나옵니다.<br>'+
+    '대차 확인: 자산 '+fm(A)+' = 부채 '+fm(B)+' + 순자산 '+fm(C)+' + 당기손익 '+fm(P)+(Math.abs(df)<1?' (차이 0)':' <b style="color:#dc2626">차이 '+fm(df)+'</b>')+'</div>';
+  ['자산','부채','순자산','수익','비용'].forEach(function(g){
+    var rows=L.rows.filter(function(x){return x.g===g;});if(!rows.length)return;
+    h+='<div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:#2563eb;margin-bottom:6px;padding:3px 8px;background:#dbeafe;border-radius:5px;display:inline-block">'+g+' '+fm(T[g])+'</div>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:7px">'+rows.map(function(x){
+        var mv=x.bal-x.open;
+        return '<div onclick="showGLDetail(\''+x.code+'\',\''+(mo||'all')+'\')" style="background:#fff;border:1px solid #e2e6ed;border-radius:7px;padding:8px 12px;cursor:pointer"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:12px;font-weight:600">'+x.name+'</span><span style="font-size:13px;font-weight:700;white-space:nowrap;font-feature-settings:\'tnum\'">'+fy(x.bal)+'</span></div>'+
+          '<div style="display:flex;justify-content:space-between;gap:8px;font-size:9px;color:#64748b;font-feature-settings:\'tnum\'"><span style="white-space:nowrap">'+x.code+' · '+x.entries.length+'건</span><span style="text-align:right">'+(x.open?'이월 '+fm(x.open)+(mv?', 증감 '+(mv>0?'+':'')+fm(mv):''):'')+'</span></div></div>';}).join('')+'</div></div>';
+  });
+  return h;
+}
 function rGL(){
-  var _FJ=fyJournals();
+  var months=['06','07','08','09','10','11','12','01','02','03','04','05'];
+  return '<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><div class="pt">총계정원장</div>'+fySelector()+'</div><button class="bt" onclick="exportGLExcel()" style="background:#059669;font-size:11px">📥 엑셀 내보내기 (日本語)</button></div>'+
+  '<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;padding:10px 14px;background:#fff;border:1px solid #e2e6ed;border-radius:9px">'+
+    '<span style="font-size:12px;font-weight:600">📅 기간:</span>'+
+    '<select id="gl_mo" onchange="filterGL()" style="padding:5px 8px;border:1px solid #e2e6ed;border-radius:5px;font-size:12px"><option value="all">제'+curFY()+'기 전체</option>'+
+      months.map(function(m){return '<option value="'+m+'">'+parseInt(m)+'월'+(m==='05'?' (결산)':'')+'</option>';}).join('')+'</select>'+
+    '<span id="gl_info" style="font-size:11px;color:#64748b">'+fyJournals().length+'건</span></div>'+
+  '<div id="glBody">'+glBodyHtml('all')+'</div>';
+}
 
-  // Compute balances from journals
-  const bal={};
-  _FJ.forEach(j=>{
-    if(!bal[j.dr])bal[j.dr]={dr:0,cr:0,entries:[]};
-    if(!bal[j.cr])bal[j.cr]={dr:0,cr:0,entries:[]};
-    bal[j.dr].dr+=j.amt;bal[j.dr].entries.push({...j,isDr:true,dispDt:jDispDate(j),sortKey:jSortKey(j)});
-    bal[j.cr].cr+=j.amt;bal[j.cr].entries.push({...j,isDr:false,dispDt:jDispDate(j),sortKey:jSortKey(j)});
-  });
-  const groups={};
-  Object.entries(bal).forEach(([code,v])=>{
-    const a=D.accts.find(x=>x.c===code);if(!a)return;
-    const isDb=["자산","비용"].includes(a.g);
-    v.net=isDb?v.dr-v.cr:v.cr-v.dr;
-    if(!groups[a.g])groups[a.g]=[];
-    groups[a.g].push({code,name:a.k,...v});
-  });
-
-  if(_FJ.length===0){
-    return `<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><div class="pt">총계정원장</div>${fySelector()}</div><button class="bt" onclick="exportGLExcel()" style="background:#059669;font-size:11px">📥 엑셀 내보내기 (日本語)</button></div>
-    <div class="ib">💡 전표를 기표하면 여기에 계정별로 자동 집계됩니다</div>
-    <div style="text-align:center;padding:40px;color:#64748b"><div style="font-size:40px;margin-bottom:12px">📒</div><div>아직 기표된 전표가 없습니다.<br>[전표작성] 메뉴에서 전표를 입력하세요.</div></div>`;}
-
-  return `<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><div class="pt">총계정원장</div>${fySelector()}</div><button class="bt" onclick="exportGLExcel()" style="background:#059669;font-size:11px">📥 엑셀 내보내기 (日本語)</button></div>
-  <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;padding:10px 14px;background:#fff;border:1px solid #e2e6ed;border-radius:9px">
-    <span style="font-size:12px;font-weight:600">📅 기간:</span>
-    <select id="gl_mo" onchange="filterGL()" style="padding:5px 8px;border:1px solid #e2e6ed;border-radius:5px;font-size:12px">
-      <option value="all">전체 (누적)</option>
-      <option value="06">6월</option><option value="07">7월</option><option value="08">8월</option>
-      <option value="09">9월</option><option value="10">10월</option><option value="11">11월</option>
-      <option value="12">12월</option><option value="01">1월</option><option value="02">2월</option>
-      <option value="03">3월</option><option value="04">4월</option><option value="05">5월 (결산)</option>
-    </select>
-    <span id="gl_info" style="font-size:11px;color:#64748b">${_FJ.length}건</span>
-  </div>
-  <div id="glBody">
-  <div class="ib">💡 전표 ${_FJ.length}건에서 자동 집계. 계정을 클릭하면 상세 내역을 표시합니다.</div>
-  ${["자산","부채","순자산","수익","비용"].filter(g=>groups[g]).map(g=>`
-    <div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:#2563eb;margin-bottom:6px;padding:3px 8px;background:#dbeafe;border-radius:5px;display:inline-block">${g}</div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px">
-    ${groups[g].map(a=>`<div onclick="showGLDetail('${a.code}')" style="background:#fff;border:1px solid #e2e6ed;border-radius:7px;padding:8px 12px;cursor:pointer" onmouseenter="this.style.borderColor='#2563eb'" onmouseleave="this.style.borderColor='#e2e6ed'"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12px;font-weight:600">${a.name}</div><div style="font-size:9px;color:#64748b">${a.code} · ${a.entries.length}건</div></div><div style="font-size:13px;font-weight:700;font-feature-settings:'tnum'">${fy(a.net)}</div></div></div>`).join('')}
-    </div></div>`).join('')}
-  </div>`;}
-
-function showGLDetail(code){
-  var _FJ=fyJournals();
-
-  const a=D.accts.find(x=>x.c===code);if(!a)return;
-  const isDb=["자산","비용"].includes(a.g);
-  const entries=[];let bal=0;
-  _FJ.filter(j=>j.dr===code||j.cr===code).sort(function(a2,b2){return jSortKey(a2).localeCompare(jSortKey(b2));}).forEach(j=>{
-    const isDr=j.dr===code;const dr=isDr?j.amt:0;const cr=isDr?0:j.amt;
-    bal+=isDb?(dr-cr):(cr-dr);
-    entries.push({id:j.id,dt:jDispDate(j),no:j.no,desc:j.desc,dr,cr,bal});
-  });
-  showModal(`【${a.k}】 ${code} (${a.g}) 제${curFY()}기 증감 ${fm(bal)}엔`,`
-    <div style="max-height:500px;overflow-y:auto"><table class="glt"><thead><tr><th>일자</th><th>전표</th><th>적요</th><th class="r">차변</th><th class="r">대변</th><th class="r">누계</th></tr></thead>
-    <tbody>${entries.map((e,i)=>`<tr class="${i%2?'a':''}" onclick="closeModal();viewSlip(${e.id})" style="cursor:pointer" onmouseenter="this.style.background='#f0f9ff'" onmouseleave="this.style.background='${i%2?'#f8f9fb':''}'"><td class="mu m" style="font-size:10px">${e.dt}</td><td style="color:#2563eb;font-size:10px">${e.no}</td><td>${e.desc||''}</td><td class="r m">${e.dr?fm(e.dr):''}</td><td class="r m">${e.cr?fm(e.cr):''}</td><td class="r m b">${fm(e.bal)}</td></tr>`).join('')}</tbody></table></div>
-    <div style="font-size:9px;color:#94a3b8;margin-top:6px">전표를 클릭하면 상세보기로 이동합니다</div>`);
+function showGLDetail(code,mo){
+  var x=glLedger(mo).rows.find(function(r){return r.code===code;}),a=D.accts.find(function(r){return r.c===code;});if(!a)return;
+  var L=glPeriod(mo),nm=L.all?'전기이월':'전월이월',sg=function(n){return (n>0?'+':'')+fm(n);},ymd=function(d){return d.replace(/^(\d{4}\/)/,'<span class="yy">$1</span>');};
+  if(!x)x={open:0,dr:0,cr:0,bal:0,entries:[]};
+  var first=(x.open||!glIsPL(a))?'<tr class="t"><td class="mu m">'+ymd(L.start.replace(/-/g,'/'))+'</td><td></td><td>'+nm+'</td><td></td><td></td><td class="gmv"></td><td class="r m b">'+fm(x.open)+'</td></tr>':'';
+  showModal(a.k+' '+code+' ('+a.g+') '+(L.all?'제'+curFY()+'기':parseInt(mo)+'월')+' 잔액 '+fm(x.bal)+'엔',
+    '<div style="max-height:500px;overflow-y:auto"><table class="glt"><thead><tr><th>일자</th><th>전표</th><th>적요</th><th class="r">차변</th><th class="r">대변</th><th class="r gmv">증감</th><th class="r">잔액</th></tr></thead><tbody>'+first+
+    x.entries.map(function(e){return '<tr onclick="closeModal();viewSlip('+e.id+')" style="cursor:pointer"><td class="mu m">'+ymd(e.dt)+'</td><td style="color:#2563eb">'+e.no+'</td><td>'+e.desc+'</td><td class="r m">'+(e.dr?fm(e.dr):'')+'</td><td class="r m">'+(e.cr?fm(e.cr):'')+'</td><td class="r m gmv">'+sg(glIsDb(a)?e.dr-e.cr:e.cr-e.dr)+'</td><td class="r m b">'+fm(e.bal)+'</td></tr>';}).join('')+
+    '<tr class="t"><td></td><td></td><td>합계 · 잔액</td><td class="r m b">'+fm(x.dr)+'</td><td class="r m b">'+fm(x.cr)+'</td><td class="r m b gmv">'+sg(x.bal-x.open)+'</td><td class="r m b">'+fm(x.bal)+'</td></tr></tbody></table></div>'+
+    '<div style="font-size:9px;color:#94a3b8;margin-top:6px">'+(code==='311'&&x.open?'이월이익잉여금은 이전 회기 순이익을 시스템이 자동으로 이월한 금액입니다. ':'')+'전표를 클릭하면 상세보기로 이동합니다</div>');
 }
 
 function filterGL(){
-  var _FJ=fyJournals();
-
-  var sel=document.getElementById('gl_mo');
-  if(!sel)return;
-  var mo=sel.value;
-  
-  // Filter journals by month
-  var filtered=_FJ;
-  if(mo!=='all'){
-    filtered=_FJ.filter(function(j){
-      var m=j.dt.match(/(\d+)\//);
-      if(!m)return mo==='05';
-      return String(parseInt(m[1])).padStart(2,'0')===mo;
-    });
-  }
-  
-  // Compute balances from filtered journals
-  var bal={};
-  filtered.forEach(function(j){
-    if(!bal[j.dr])bal[j.dr]={dr:0,cr:0,entries:[]};
-    if(!bal[j.cr])bal[j.cr]={dr:0,cr:0,entries:[]};
-    bal[j.dr].dr+=j.amt;bal[j.dr].entries.push(Object.assign({},j,{isDr:true,dispDt:jDispDate(j),sortKey:jSortKey(j)}));
-    bal[j.cr].cr+=j.amt;bal[j.cr].entries.push(Object.assign({},j,{isDr:false,dispDt:jDispDate(j),sortKey:jSortKey(j)}));
-  });
-  var groups={};
-  Object.entries(bal).forEach(function(pair){
-    var code=pair[0],v=pair[1];
-    var ac=D.accts.find(function(x){return x.c===code;});
-    if(!ac)return;
-    var isDb=["자산","비용"].indexOf(ac.g)>=0;
-    v.net=isDb?v.dr-v.cr:v.cr-v.dr;
-    if(!groups[ac.g])groups[ac.g]=[];
-    groups[ac.g].push({code:code,name:ac.k,net:v.net,dr:v.dr,cr:v.cr,entries:v.entries});
-  });
-  
-  // Update info
-  var infoEl=document.getElementById('gl_info');
-  if(infoEl) infoEl.textContent=filtered.length+'건'+(mo!=='all'?' ('+mo+'월)':'');
-  
-  // Build HTML
-  var html='<div class="ib">💡 '+(mo==='all'?'전체 누적':mo+'월')+' 전표 '+filtered.length+'건 집계. 계정을 클릭하면 상세 내역을 표시합니다.</div>';
-  
-  ["자산","부채","순자산","수익","비용"].forEach(function(g){
-    if(!groups[g])return;
-    html+='<div style="margin-bottom:14px"><div style="font-size:11px;font-weight:700;color:#2563eb;margin-bottom:6px;padding:3px 8px;background:#dbeafe;border-radius:5px;display:inline-block">'+g+'</div>';
-    html+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px">';
-    groups[g].forEach(function(ac){
-      html+='<div onclick="showGLDetail(\''+ac.code+'\')" style="background:#fff;border:1px solid #e2e6ed;border-radius:7px;padding:8px 12px;cursor:pointer" onmouseenter="this.style.borderColor=\'#2563eb\'" onmouseleave="this.style.borderColor=\'#e2e6ed\'"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12px;font-weight:600">'+ac.name+'</div><div style="font-size:9px;color:#64748b">'+ac.code+' · '+ac.entries.length+'건</div></div><div style="font-size:13px;font-weight:700;font-feature-settings:\'tnum\'">¥'+fm(ac.net)+'</div></div></div>';
-    });
-    html+='</div></div>';
-  });
-  
-  if(filtered.length===0) html='<div style="text-align:center;padding:40px;color:#64748b">해당 월에 기표된 전표가 없습니다.</div>';
-  
-  var body=document.getElementById('glBody');
-  if(body) body.innerHTML=html;
+  var sel=document.getElementById('gl_mo'),body=document.getElementById('glBody'),info=document.getElementById('gl_info');
+  if(!sel||!body)return;
+  body.innerHTML=glBodyHtml(sel.value);
+  if(info)info.textContent=glLedger(sel.value).n+'건'+(sel.value!=='all'?' ('+parseInt(sel.value)+'월)':'');
 }
 
+
 // ===== PAGES =====
-
-
 function getFiscalMonths(){
   return [{v:'all',l:'전체'},{v:'06',l:'6월'},{v:'07',l:'7월'},{v:'08',l:'8월'},{v:'09',l:'9월'},{v:'10',l:'10월'},{v:'11',l:'11월'},{v:'12',l:'12월'},{v:'01',l:'1월'},{v:'02',l:'2월'},{v:'03',l:'3월'},{v:'04',l:'4월'},{v:'05',l:'5월(결산)'}];
 }
@@ -3107,40 +3064,27 @@ function rptAddRow(section){
 
 // ===== EXPORT: GL to Excel (Japanese) =====
 function exportGLExcel(){
-  var _FJ=fyJournals();
-
   const S='border:1px solid #999;padding:3pt 5pt;font-size:9pt;';
   const HR=S+'text-align:right;';const HB=HR+'font-weight:bold;';
   const TH='background:#dbeafe;font-weight:bold;font-size:8pt;padding:3pt 5pt;border:1px solid #999;';
   const THR=TH+'text-align:right;';
-  // Build GL from journals
-  const bal={};
-  _FJ.forEach(j=>{
-    if(!bal[j.dr])bal[j.dr]={dr:0,cr:0,entries:[]};
-    if(!bal[j.cr])bal[j.cr]={dr:0,cr:0,entries:[]};
-    bal[j.dr].dr+=j.amt;bal[j.dr].entries.push({...j,isDr:true,dispDt:jDispDate(j),sortKey:jSortKey(j)});
-    bal[j.cr].cr+=j.amt;bal[j.cr].entries.push({...j,isDr:false,dispDt:jDispDate(j),sortKey:jSortKey(j)});
-  });
   let html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>td,th{mso-number-format:"\@"}</style></head><body>';
   html+='<h2 style="font-size:14pt;color:#1e3a5f">'+SITE.ja+'　総勘定元帳</h2>';
   html+='<p style="font-size:9pt;color:#666">第'+curFY()+'期　'+fyWareki()+'</p><br>';
   
   const groups={"자산":"資産","부채":"負債","순자산":"純資産","수익":"収益","비용":"費用"};
-  Object.entries(bal).forEach(([code,v])=>{
-    const ac=D.accts.find(x=>x.c===code);if(!ac)return;
-    const isDb=["자산","비용"].includes(ac.g);
-    const net=isDb?v.dr-v.cr:v.cr-v.dr;
+  glLedger('all').rows.forEach(function(x){
+    const ac=x.a,code=x.code,net=x.bal;
     const jpName=ac.n||ac.k;const jpGroup=groups[ac.g]||ac.g;
     html+='<table style="width:100%;border-collapse:collapse;margin-bottom:12pt">';
-    html+='<tr><td colspan="5" style="background:#1e3a5f;color:#fff;font-weight:bold;padding:4pt 8pt;font-size:10pt">【'+jpName+'】 '+code+' ('+jpGroup+') — 残高: '+fm(net)+'円</td></tr>';
+    html+='<tr><td colspan="6" style="background:#1e3a5f;color:#fff;font-weight:bold;padding:4pt 8pt;font-size:10pt">【'+jpName+'】 '+code+' ('+jpGroup+') — 残高: '+fm(net)+'円</td></tr>';
     html+='<tr><td style="'+TH+'">日付</td><td style="'+TH+'">伝票</td><td style="'+TH+'">摘要</td><td style="'+THR+'">借方</td><td style="'+THR+'">貸方</td><td style="'+THR+'">残高</td></tr>';
-    let runBal=0;
-    v.entries.sort(function(a,b){return a.sortKey.localeCompare(b.sortKey);}).forEach((e,i)=>{
-      const dr=e.isDr?e.amt:0,cr=e.isDr?0:e.amt;
-      runBal+=isDb?(dr-cr):(cr-dr);
+    if(x.open) html+='<tr><td style="'+S+'">'+fyRange(curFY()).start.replace(/-/g,'/')+'</td><td style="'+S+'"></td><td style="'+S+'">前期繰越</td><td style="'+HR+'"></td><td style="'+HR+'"></td><td style="'+HB+'">'+fm(x.open)+'</td></tr>';
+    x.entries.forEach(function(e,i){
       const bg=i%2?'background:#f5f5f5;':'';
-      html+='<tr><td style="'+S+bg+'">'+e.dispDt+'</td><td style="'+S+bg+'color:#2563eb">'+e.no+'</td><td style="'+S+bg+'">'+e.desc+'</td><td style="'+HR+bg+'">'+(dr?fm(dr):'')+'</td><td style="'+HR+bg+'">'+(cr?fm(cr):'')+'</td><td style="'+HB+bg+'">'+fm(runBal)+'</td></tr>';
+      html+='<tr><td style="'+S+bg+'">'+e.dt+'</td><td style="'+S+bg+'color:#2563eb">'+e.no+'</td><td style="'+S+bg+'">'+e.desc+'</td><td style="'+HR+bg+'">'+(e.dr?fm(e.dr):'')+'</td><td style="'+HR+bg+'">'+(e.cr?fm(e.cr):'')+'</td><td style="'+HB+bg+'">'+fm(e.bal)+'</td></tr>';
     });
+    html+='<tr><td style="'+TH+'" colspan="3">合計</td><td style="'+THR+'">'+fm(x.dr)+'</td><td style="'+THR+'">'+fm(x.cr)+'</td><td style="'+THR+'">'+fm(net)+'</td></tr>';
     html+='</table>';
   });
   html+='</body></html>';
@@ -4290,40 +4234,36 @@ function rTrialBalance(mode,dateVal){
   var _FJ=fyJournals();
 
   mode=mode||'monthly';
-  // Default date
-  if(!dateVal){
-    var now=new Date();
-    if(mode==='daily') dateVal=now.toISOString().slice(0,10);
-    else if(mode==='monthly') dateVal=now.toISOString().slice(0,7);
-    else dateVal='FY1'; // 연도=회기
+  // 기본 날짜: 오늘(이 기기 시각). 지난 회기를 볼 때는 그 회기의 마지막 날. 회기 밖 날짜는 회기 안으로 맞춤
+  var _r=fyRange(curFY());
+  if(mode==='annual') dateVal='';
+  else{
+    var now=new Date(),_t=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),k=mode==='daily'?10:7;
+    dateVal=dateVal||_t.slice(0,k);
+    if(dateVal<_r.start.slice(0,k))dateVal=_r.start.slice(0,k);
+    if(dateVal>_r.end.slice(0,k))dateVal=_r.end.slice(0,k);
   }
-  
+  var _start=mode==='annual'?_r.start:mode==='daily'?dateVal:dateVal+'-01';
   // Parse journals by date (jFullDate handles fiscal year correctly)
   
   // Filter: before period (for carry-forward) and current period
-  var beforeJ=[],curJ=[];
+  var curJ=[];
   _FJ.forEach(function(j){
     var ed=jFullDate(j);
     if(mode==='daily'){
-      if(ed<dateVal) beforeJ.push(j);
-      else if(ed===dateVal) curJ.push(j);
+      if(ed===dateVal) curJ.push(j);
     }else if(mode==='monthly'){
       var ym=ed.slice(0,7);
-      if(ym<dateVal) beforeJ.push(j);
-      else if(ym===dateVal) curJ.push(j);
+      if(ym===dateVal) curJ.push(j);
     }else{
-      // Annual: FY1=2025-06~2026-05
-      curJ=_FJ.slice(); // 전체
+      curJ.push(j); // 회기 전체
     }
   });
   
   // Collect all account codes with activity
   var codes={};
-  D.accts.forEach(function(a){codes[a.c]={n:a.k,g:a.g,bf_dr:0,bf_cr:0,cur_dr:0,cur_cr:0};});
-  beforeJ.forEach(function(j){
-    if(codes[j.dr]) codes[j.dr].bf_dr+=j.amt;
-    if(codes[j.cr]) codes[j.cr].bf_cr+=j.amt;
-  });
+  // 이월: 총계정원장과 같은 계산 (자산·부채·순자산은 전기 잔액 포함)
+  D.accts.forEach(function(a){var o=glOpen(a,_start);codes[a.c]={n:a.k,g:a.g,bf_dr:glIsDb(a)?o:0,bf_cr:glIsDb(a)?0:o,cur_dr:0,cur_cr:0};});
   curJ.forEach(function(j){
     if(codes[j.dr]) codes[j.dr].cur_dr+=j.amt;
     if(codes[j.cr]) codes[j.cr].cur_cr+=j.amt;
@@ -4357,7 +4297,7 @@ function rTrialBalance(mode,dateVal){
   var periodLabel='';
   if(mode==='daily') periodLabel=dateVal;
   else if(mode==='monthly'){var sp=dateVal.split('-');periodLabel=sp[0]+'년 '+parseInt(sp[1])+'월';}
-  else periodLabel='제1기 (2025.06~2026.05)';
+  else periodLabel='제'+curFY()+'기 ('+_r.start.slice(0,7).replace('-','.')+'~'+_r.end.slice(0,7).replace('-','.')+')';
   
   // Mode selector + date input
   var modeHtml='<div style="display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:wrap">';
@@ -4378,7 +4318,7 @@ function rTrialBalance(mode,dateVal){
   // Table
   var tHtml='<div style="overflow-x:auto"><table style="font-size:11px"><thead><tr>';
   tHtml+='<th style="min-width:60px">코드</th><th style="min-width:100px">계정과목</th>';
-  if(mode!=='annual') tHtml+='<th class="r" style="min-width:90px">전기이월</th>';
+  tHtml+='<th class="r" style="min-width:90px">'+(mode==='annual'?'전기이월':'이월 잔액')+'</th>';
   tHtml+='<th class="r" style="min-width:90px">차변 합계</th><th class="r" style="min-width:90px">대변 합계</th>';
   tHtml+='<th class="r" style="min-width:90px">잔액</th></tr></thead><tbody>';
   
@@ -4388,7 +4328,7 @@ function rTrialBalance(mode,dateVal){
   groups.forEach(function(grp){
     var items=active.filter(function(a){return a.g===grp.filter;});
     if(items.length===0) return;
-    tHtml+='<tr style="background:#f1f3f6"><td colspan="'+(mode!=='annual'?6:5)+'" style="font-weight:700;color:'+grp.color+';padding:6px">'+grp.label+'</td></tr>';
+    tHtml+='<tr style="background:#f1f3f6"><td colspan="'+6+'" style="font-weight:700;color:'+grp.color+';padding:6px">'+grp.label+'</td></tr>';
     items.forEach(function(a){
       var bf=bfBal(a);
       var endBal=bal(a);
@@ -4398,7 +4338,7 @@ function rTrialBalance(mode,dateVal){
       var dispBal=isDebitNormal?endBal:-endBal;
       
       tHtml+='<tr><td style="color:#2563eb">'+a.c+'</td><td>'+a.n+'</td>';
-      if(mode!=='annual') tHtml+='<td class="r m">'+(dispBf?fm(dispBf):'')+'</td>';
+      tHtml+='<td class="r m">'+(dispBf?fm(dispBf):'')+'</td>';
       tHtml+='<td class="r m">'+(a.cur_dr?fm(a.cur_dr):'')+'</td>';
       tHtml+='<td class="r m">'+(a.cur_cr?fm(a.cur_cr):'')+'</td>';
       var balColor=dispBal<0?'color:#dc2626':'';
@@ -4412,7 +4352,7 @@ function rTrialBalance(mode,dateVal){
   
   // Totals row
   tHtml+='<tr style="background:#1e293b;color:#fff;font-weight:700"><td colspan="2">합계</td>';
-  if(mode!=='annual') tHtml+='<td class="r m">—</td>';
+  tHtml+='<td class="r m">—</td>';
   tHtml+='<td class="r m">'+fm(totDr)+'</td><td class="r m">'+fm(totCr)+'</td>';
   var diffCheck=totDr-totCr;
   tHtml+='<td class="r m" style="color:'+(Math.abs(diffCheck)<2?'#6ee7b7':'#fca5a5')+'">차대차이: '+fm(diffCheck)+'</td></tr>';
@@ -4426,6 +4366,7 @@ function rTrialBalance(mode,dateVal){
   sumHtml+='<span>대변 합계: <b style="color:#2563eb">'+fm(totCr)+'</b></span>';
   if(Math.abs(diffCheck)<2) sumHtml+='<span style="color:#059669;font-weight:600">✓ 차대일치</span>';
   else sumHtml+='<span style="color:#dc2626;font-weight:600">✗ 차대불일치 '+fm(diffCheck)+'</span>';
+  sumHtml+=Math.abs(totBal)<1?'<span style="color:#059669;font-weight:600">잔액 대차 0</span>':'<span style="color:#dc2626;font-weight:600">잔액 대차 차이 '+fm(totBal)+'</span>';
   sumHtml+='</div>';
   
   return '<div class="pn" style="padding:14px"><div style="text-align:center;margin-bottom:12px"><div style="font-size:16px;font-weight:700">'+titleMap[mode]+'</div><div style="font-size:12px;color:#64748b">'+SITE.company+' (단위:엔)</div></div>'+modeHtml+tHtml+sumHtml+'</div>';
