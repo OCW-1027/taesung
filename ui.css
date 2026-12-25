@@ -127,6 +127,13 @@ input,select,textarea{background:var(--field);color:var(--ink);border-color:var(
 .mc .bt+.bt:not(.gh):not(.gn){background:var(--ai)!important;color:var(--on-ai)!important}
 /* 운용보고서: 화면에서만 글씨를 키우고 색을 맞춤 (인쇄·워드는 그대로) */
 .glt .gmv{display:none}
+.seg button{white-space:nowrap}.seg{flex:none}.u-h{word-break:keep-all}
+.u-back{padding:0 7px!important;flex:none}.u-back[hidden]{display:none}.u-back svg{width:18px;height:18px}
+#uExit{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,29,54,.55)}
+#uExit>div{width:340px;max-width:100%;background:var(--surface);color:var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:22px}
+#uExit h3{font-size:18px;font-weight:700;margin:0 0 6px}#uExit p{font-size:14px;color:var(--ink2);margin:0 0 18px}#uExit>div>div{display:flex;gap:8px}
+#uExit button{flex:1;min-height:44px;border-radius:9px;border:1px solid var(--rule2);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}#uExit button.pri{background:var(--ai);border-color:var(--ai);color:var(--on-ai)}
+#uExit.full{background:#0f2547}#uExit.full>div{text-align:center;background:none;box-shadow:none;color:#fff}#uExit.full b{display:block;font-size:15px;font-weight:600;color:#a9c1de;margin-bottom:14px}#uExit.full p{color:#c9d6e8}#uExit.full button{background:#fff;color:#0f2547;border-color:#fff}
 @media screen{
   #M.paper{font-size:14px}
   #M.paper [style*="font-size:9px"],#M.paper [style*="font-size:10px"],#M.paper [style*="font-size:11px"]{font-size:12.5px!important}
@@ -216,6 +223,7 @@ input,select,textarea{background:var(--field);color:var(--ink);border-color:var(
   .ab1{height:calc(50px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;gap:8px}
   .grps,.abtn .tx{display:none}.brand{flex:1;min-width:0}.brand small{display:block;overflow:hidden;text-overflow:ellipsis}.abtn{padding:0 8px!important}.abr select{max-width:76px;padding:0 4px 0 8px!important}
   .u-me .abtn span{display:none}
+  .u-back{border-color:transparent!important;margin-left:-8px}.u-back:not([hidden])~.brand small{display:none}.u-back:not([hidden])~.brand em{margin-left:0}
   .main{padding:calc(var(--abh) + 10px + env(safe-area-inset-top)) 10px calc(84px + env(safe-area-inset-bottom))!important;height:auto;max-height:none}
   .u-mb{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--rule);padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:120}
   .u-mb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:50px;padding:4px 0;font-size:12px;border:0;background:none;color:var(--ink3)}.u-mb svg{width:21px;height:21px}
@@ -241,4 +249,5 @@ input,select,textarea{background:var(--field);color:var(--ink);border-color:var(
 }
 /* 운용보고서는 인쇄물이므로 어두운 화면에서도 흰 종이 */
 :root[data-theme=dark] #M.paper{--ground:#f2f4f7;--surface:#fff;--sunk:#f6f8fb;--field:#fff;--ink:#162231;--ink2:#48566a;--ink3:#5d6979;--rule:#e2e6ec;--rule2:#c9d1dc;--ai:#1d4f91;--ai-h:#173f75;--ai-weak:#e8f0fa;--on-ai:#fff;--loss:#c8281c;--gain:#177a55;color:var(--ink);color-scheme:light}
+@media(max-width:379px){.u-back:not([hidden])~.brand b span{display:none}}
 @media print{.ab,.u-mb,.u-pal,#gate{display:none!important}.main{margin:0!important;padding:0!important;height:auto}}

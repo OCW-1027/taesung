@@ -4219,14 +4219,7 @@ function doAddWithholding(type){
   saveD();
   closeModal();
   toast('원천징수 전표 2건 생성 완료');
-  go('fs');
-  // Switch to withholding tab
-  setTimeout(function(){
-    var tabs=document.querySelectorAll('.tab');
-    tabs.forEach(function(t){t.classList.remove('on');if(t.dataset.tab==='withholding')t.classList.add('on');});
-    var tc=document.getElementById('TC');
-    if(tc) tc.innerHTML='<div class="pn" style="padding:14px"><div style="font-size:14px;font-weight:700;margin-bottom:10px">💰 원천징수세 관리 (155)</div>'+rWithholding()+'</div>';
-  },200);
+  goTab('fs','withholding');
 }
 
 // ===== 시산표 (일계표/월계표/합계잔액시산표) =====

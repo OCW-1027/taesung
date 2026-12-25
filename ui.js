@@ -8,7 +8,7 @@ var sgn=function(n){return n<0?'neg':'';};
 var pref=function(k,v){try{if(v===undefined)return localStorage.getItem(SITE.key+'_ui_'+k);localStorage.setItem(SITE.key+'_ui_'+k,v);}catch(e){return null;}};
 function localISO(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 
-var I={home:'<path d="M3 10.5 12 4l9 6.5V20h-6v-6H9v6H3z"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',list:'<path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/>',book:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',bank:'<path d="M4 10h16L12 4zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>',trend:'<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',sheet:'<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>',link:'<path d="M9 15l6-6M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',calc:'<path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.500a4.200 4.200 0 0 1-.5 8.500z"/>',moon:'<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>',out:'<path d="M14 4H5v16h9M10 12h10M16.500 8.500 20 12l-3.500 3.500"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',swap:'<path d="M4 9h15M15 5l4 4-4 4M20 16H6M9 12.500 5.500 16 9 19.500"/>',user:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c1.200-4 4-5.500 7.500-5.500s6.300 1.500 7.500 5.500"/>',more:'<path d="M5 7h14M5 12h14M5 17h14"/>'};
+var I={exit:'<path d="M12 4v8M7.500 6.500a7.500 7.500 0 1 0 9 0"/>',home:'<path d="M3 10.5 12 4l9 6.5V20h-6v-6H9v6H3z"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',list:'<path d="M5 4h14v16H5zM8.5 9h7M8.5 13h7M8.5 17h4"/>',book:'<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',bank:'<path d="M4 10h16L12 4zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>',trend:'<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',sheet:'<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>',link:'<path d="M9 15l6-6M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2M16 13l2-2a3.5 3.5 0 0 0-5-5l-2 2"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',doc:'<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/>',gear:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',calc:'<path d="M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',find:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9.500a4.200 4.200 0 0 1-.5 8.500z"/>',moon:'<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/>',out:'<path d="M14 4H5v16h9M10 12h10M16.500 8.500 20 12l-3.500 3.500"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',swap:'<path d="M4 9h15M15 5l4 4-4 4M20 16H6M9 12.500 5.500 16 9 19.500"/>',user:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c1.200-4 4-5.500 7.500-5.500s6.300 1.500 7.500 5.500"/>',more:'<path d="M5 7h14M5 12h14M5 17h14"/>'};
 var ic=function(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>';};
 var MENU=[['홈',[['dash','홈']]],['전표',[['slip','전표작성'],['jrn','전표조회'],['gl','총계정원장']]],['자금',[['bank','법인계좌'],['sec','유가증권']]],['결산',[['fs','재무제표'],['oi','미결관리'],['asset','자산관리']]],['보고서',[['rpt','운용보고서']]],['설정',[['set','설정']]]];
 var grpOf=function(p){return MENU.filter(function(g){return g[1].some(function(m){return m[0]===p;});})[0]||MENU[0];};
@@ -33,13 +33,13 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
   if(a==='find'||a==='more')openPalette();else if(a==='sync'){if(SITE.demo)toast('시연에서는 서버에 저장하지 않습니다','info');else showSyncModal();}else if(a==='calc')$('#calc').classList.toggle('hidden');
   else if(a==='theme')setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
-  else if(a==='me')meMenu();else if(a==='price')updatePrices();else if(a==='logout')uiLogout();
+  else if(a==='me')meMenu();else if(a==='price')updatePrices();else if(a==='logout')uiLogout();else if(a==='exit')uiExit();
   else if(a==='go')go(b.dataset.p);else if(a==='copy')copySlip(+b.dataset.id);else if(a==='range'){pref('range',b.dataset.r);go('dash');}
 });
 document.addEventListener('click',function(e){var p=$('.u-pop');if(p&&!e.target.closest('.u-me'))p.remove();});
 function meMenu(){
   var o=$('.u-pop');if(o)return o.remove();var u=window.uiUser,d=document.createElement('div');d.className='u-pop';
-  d.innerHTML='<p>'+(u?'<b>'+esc(u.displayName||'사용자')+'</b>'+esc(u.email||''):'<b>'+esc(SITE.company)+'</b>'+(SITE.demo?'가상 회사 자료로 보는 시연':'로그인하지 않은 상태'))+'</p><button class="nx" data-a="theme">'+ic('moon')+'<span>밝은 화면 / 어두운 화면</span></button><button class="nx" data-a="sync">'+ic('cloud')+'<span>서버 동기화</span></button>'+(u?'<button class="nx" data-a="logout">'+ic('out')+'<span>로그아웃</span></button>':'');
+  d.innerHTML='<p>'+(u?'<b>'+esc(u.displayName||'사용자')+'</b>'+esc(u.email||''):'<b>'+esc(SITE.company)+'</b>'+(SITE.demo?'가상 회사 자료로 보는 시연':'로그인하지 않은 상태'))+'</p><button class="nx" data-a="theme">'+ic('moon')+'<span>밝은 화면 / 어두운 화면</span></button><button class="nx" data-a="sync">'+ic('cloud')+'<span>서버 동기화</span></button>'+(u?'<button class="nx" data-a="logout">'+ic('out')+'<span>로그아웃</span></button>':'')+'<button class="nx" data-a="exit">'+ic('exit')+'<span>종료</span></button>';
   $('.u-me').appendChild(d);
 }
 window.uiSetUser=function(u){window.uiUser=u;var b=$('.u-me>button'),n=u?(u.displayName||u.email||''):SITE.name;b.innerHTML=ic('user')+'<span>'+esc(n)+'</span>';if(u&&u.photoURL){var m=new Image();m.referrerPolicy='no-referrer';m.alt='';m.onload=function(){var v=$('svg',b);if(v)v.replaceWith(m);};m.src=u.photoURL;}uiCheckSync();};
@@ -48,11 +48,14 @@ setTheme(pref('theme')||'light');
 
 /* ── 화면 전환 뒤처리 ── */
 var _go=go;
+window.uiShown=function(p){ // 메뉴 표시·회기 선택칸 맞추기 (뒤로가기로 돌아올 때도 사용)
+  $('#M').classList.toggle('paper',p==='rpt');$('#M').dataset.p=p;setNav(p);
+  $('#uFY').innerHTML=fySelector();$$('#uFY option').forEach(function(o){o.textContent=o.textContent.replace(/\s*\(.*/,'');});
+};
 go=function(p){
   if(!pages[p])return;
-  $('#M').classList.toggle('paper',p==='rpt');$('#M').dataset.p=p;
-  _go(p);setNav(p);$('.main').scrollTop=0;
-  $('#uFY').innerHTML=fySelector();$$('#uFY option').forEach(function(o){o.textContent=o.textContent.replace(/\s*\(.*/,'');});
+  $('#M').classList.toggle('paper',p==='rpt');
+  _go(p);uiShown(p);$('.main').scrollTop=0;
   if(p==='slip')afterSlip();
   if(p==='jrn')[['jrn_mo','모든 달'],['jrn_acct','모든 계정'],['jrn_vendor','모든 거래처']].forEach(function(x){var e=document.getElementById(x[0]);if(e&&e.options[0])e.options[0].textContent=x[1];});
   if(p==='dash')drawTrend();
@@ -83,7 +86,7 @@ function openPalette(){
   var nav=[];MENU.forEach(function(g){g[1].forEach(function(m){nav.push({g:'메뉴',t:m[1],k:m[1]+' '+m[0],f:function(){go(m[0]);}});});});
     FSTABS.forEach(function(t){nav.push({g:'재무제표',t:t[1],k:'재무제표 '+t[1],f:function(){goTab('fs',t[0]);}});});
   nav.push({g:'재무제표',t:'수익실현 내역',k:'수익실현 유가증권 실현손익',f:function(){goTab('sec','real');}});
-  nav.push({g:'작업',t:'종목 시세 업데이트',k:'시세 업데이트 현재가 주가',f:function(){go('sec');updatePrices();}},{g:'작업',t:'서버 동기화',k:'동기화 업로드 다운로드 firebase',f:showSyncModal},{g:'작업',t:'계산기',k:'계산기',f:function(){$('#calc').classList.remove('hidden');}});
+  nav.push({g:'작업',t:'종목 시세 업데이트',k:'시세 업데이트 현재가 주가',f:function(){go('sec');updatePrices();}},{g:'작업',t:'서버 동기화',k:'동기화 업로드 다운로드 firebase',f:showSyncModal},{g:'작업',t:'계산기',k:'계산기',f:function(){$('#calc').classList.remove('hidden');}},{g:'작업',t:'종료',k:'종료 나가기 닫기 exit',f:function(){uiExit();}});
   var ac=D.accts.map(function(a){return {g:'계정 원장',t:a.k,s:a.c,k:a.c+' '+a.k+' '+(a.n||''),f:function(){showGLDetail(a.c);}};});
   var js=D.journals.slice().sort(function(a,b){return jSortKey(b).localeCompare(jSortKey(a));}).map(function(j){return {g:'전표',t:j.desc,s:jFullDate(j)+'  '+fm(j.amt),k:[j.desc,j.no,j.vendor,j.amt,fm(j.amt),jFullDate(j)].join(' '),f:function(){viewSlip(j.id);}};});
   palette('메뉴, 계정, 적요, 금액, 날짜',function(q){return q.trim()?hit(nav,q).slice(0,8).concat(hit(ac,q).slice(0,6),hit(js,q).slice(0,30)):nav;});
