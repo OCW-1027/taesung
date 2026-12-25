@@ -1,5 +1,5 @@
 // ===== STORAGE =====
-const DKEY='taesung_data', SKEY='taesung_settings';
+const DKEY=SITE.key+'_data', SKEY=SITE.key+'_settings';
 
 // ═══════════ 消費税 税区分 체계 (소비세법) ═══════════
 var TAXCLS_BUY  = ['課税仕入10%','課税仕入8%','非課税','不課税','対象外'];
@@ -189,7 +189,7 @@ function convertDt(dt){
   if(parts.length!==2) return dt;
   var m=parseInt(parts[0]),d=parseInt(parts[1]);
   // 6~12월은 2025, 1~5월은 2026 (회계연도)
-  var y=m>=6?2025:2026;
+  var y=m>=6?SITE.fyBase:SITE.fyBase+1;
   return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
 }
 // D.bkIn/D.bkOut를 동적 getter로 정의 (saveD 시 직렬화 방지)
@@ -203,7 +203,7 @@ function syncBankFromJournals(){
 
 
 // ===== PIN LOCK =====
-const PIN_KEY='taesung_pin';
+const PIN_KEY=SITE.key+'_pin';
 let pinBuffer='';
 let pinMode='unlock'; // 'unlock','setNew','confirmNew'
 let pinTemp='';
@@ -315,7 +315,7 @@ function fetchRate(){
       const krwRate=data.rates.KRW;
       SET.rates.USDJPY=Math.round(jpyRate*1000000)/1000000;
       SET.rates.JPYKRW=krwRate&&jpyRate?Math.round(krwRate/jpyRate*1000000)/1000000:SET.rates.JPYKRW;
-      localStorage.setItem('taesung_settings',JSON.stringify(SET));
+      localStorage.setItem(SKEY,JSON.stringify(SET));
       if(btn)btn.textContent='✅ 완료! USD/JPY: '+SET.rates.USDJPY;
       // Update settings page inputs if visible
       const r1=document.getElementById('r1');if(r1)r1.value=SET.rates.USDJPY;
@@ -606,7 +606,7 @@ function renderTrendChart(period){
 
 
 // ===== FIREBASE SYNC =====
-const FB_DOC = 'taesung_main';
+const FB_DOC = SITE.key+'_main';
 const FB_COL = 'appdata';
 let fbReady = false;
 
@@ -1185,7 +1185,7 @@ const bg=v=>'<span class="bg '+(v>=0?'p':'n')+'">'+(v>=0?'+':'')+fm(v)+'</span>'
 function rptDt(){return SET.reportDate||new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});}
 // 전표 날짜 유틸: dt("3/20") → 연도 포함 풀 날짜
 // ===== 회계연도(회기) 관리 =====
-var FY_BASE=2025; // 제1기 개시 = 2025-06-01 (회기: 6월~5월)
+var FY_BASE=SITE.fyBase; // 제1기 개시 = 2025-06-01 (회기: 6월~5월)
 function fyOf(iso){
   if(!iso) return 1;
   var y=parseInt(String(iso).slice(0,4)),m=parseInt(String(iso).slice(5,7));
@@ -1614,17 +1614,17 @@ function exportWord(){
 <head><meta charset="utf-8">
 <style>@page{size:A4 landscape;margin:12mm} body{font-family:'Malgun Gothic',sans-serif;font-size:11pt;color:#1a2030}</style></head>
 <body>
-<div style="text-align:center;margin-bottom:16pt"><div style="font-size:20pt;font-weight:bold;color:#1e3a5f">태성㈜ 자금운용보고서</div><div style="font-size:11pt;color:#666;margin-top:4pt">${rptDt()} 기준 · ${recScope()==='all'?'전기간 누적 (제1기~제'+curFY()+'기)':'제'+curFY()+'기 '+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end}</div></div>
+<div style="text-align:center;margin-bottom:16pt"><div style="font-size:20pt;font-weight:bold;color:#1e3a5f">${SITE.short} 자금운용보고서</div><div style="font-size:11pt;color:#666;margin-top:4pt">${rptDt()} 기준 · ${recScope()==='all'?'전기간 누적 (제1기~제'+curFY()+'기)':'제'+curFY()+'기 '+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end}</div></div>
 
 <h2 style="font-size:13pt;color:#1e3a5f;border-bottom:2pt solid #1e3a5f;padding-bottom:4pt">1. 총자산내역</h2>
 <table ${T}><tr><td style="${TH}">구분</td><td style="${THR}">내역(엔)</td><td style="${TH}">비고</td></tr>
 <tr><td style="${S}">자본금</td><td style="${HR}">${fm(acctBalAsOf("300",fyRange(curFY()).end))}</td><td style="${S}"></td></tr>
 <tr><td style="${S}background:#f5f5f5">수입</td><td style="${HR}background:#f5f5f5">${fm(opIn2)}</td><td style="${S}background:#f5f5f5"></td></tr>
 <tr><td style="${S}">지출</td><td style="${HR}color:#dc2626">(${fm(opOut2)})</td><td style="${S}"></td></tr>
-<tr><td style="${S}background:#f5f5f5;font-weight:bold">법인계좌잔액---(1)</td><td style="${HB}background:#f5f5f5">${fm(c.bb)}</td><td style="${S}background:#f5f5f5;color:#888">미츠이스미토모</td></tr>
+<tr><td style="${S}background:#f5f5f5;font-weight:bold">법인계좌잔액---(1)</td><td style="${HB}background:#f5f5f5">${fm(c.bb)}</td><td style="${S}background:#f5f5f5;color:#888">${SITE.bank}</td></tr>
 <tr><td style="${S}">증권예수금</td><td style="${HR}">${fm(c.secDep)}</td><td style="${S}"></td></tr>
 <tr><td style="${S}background:#f5f5f5">유가증권평가액</td><td style="${HR}background:#f5f5f5">${fm(c.allMv)}</td><td style="${S}background:#f5f5f5"></td></tr>
-<tr><td style="${S}font-weight:bold">증권계좌잔액---(2)</td><td style="${HB}">${fm(c.secBal)}</td><td style="${S}color:#888">SMBC닛코증권</td></tr>
+<tr><td style="${S}font-weight:bold">증권계좌잔액---(2)</td><td style="${HB}">${fm(c.secBal)}</td><td style="${S}color:#888">${SITE.broker}</td></tr>
 <tr><td style="${S}background:#e8e8e8;font-weight:bold">총보유자산합계</td><td style="${HB}background:#e8e8e8">${fm(c.bb+c.secBal)}</td><td style="${S}background:#e8e8e8;color:#888">(1)+(2)</td></tr>
 ${c.totA!==(c.bb+c.secBal)?`<tr><td style="${S}background:#dbeafe;font-weight:bold;color:#2563eb">총자산합계 (B/S기준)</td><td style="${HB}background:#dbeafe;color:#2563eb">${fm(c.totA)}</td><td style="${S}background:#dbeafe;color:#888;font-size:9pt">${otherAssetDesc()} 포함</td></tr>`:''}</table>
 
@@ -1655,12 +1655,12 @@ ${realRows}
 <table style="width:48%;border-collapse:collapse;float:left"><tr><td colspan="4" style="${TH}${R}">출금 상세내역</td></tr><tr><td style="${TH}">일자</td><td style="${TH}">구분</td><td style="${THR}">출금액</td><td style="${THR}">누적</td></tr>${bkOutRows}
 <tr><td colspan="2" style="${S}background:#e8e8e8;font-weight:bold;text-align:right">잔액</td><td colspan="2" style="${HB}background:#e8e8e8;color:#2563eb;font-size:12pt">${fm(c.bb)}</td></tr></table>
 <div style="clear:both"></div>
-<br><p style="color:#999;font-size:9pt;text-align:center">본 보고서는 태성㈜ 재무관리 프로그램에서 자동 생성되었습니다.</p>
+<br><p style="color:#999;font-size:9pt;text-align:center">본 보고서는 ${SITE.short} SkyDesk Finance에서 자동 생성되었습니다.</p>
 </body></html>`;
 
   const blob=new Blob([wordHTML],{type:'application/msword'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');
-  a.href=url;a.download='태성_자금운용보고서_'+new Date().toISOString().slice(0,10)+'.doc';
+  a.href=url;a.download=SITE.name+'_자금운용보고서_'+new Date().toISOString().slice(0,10)+'.doc';
   document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
 }
 
@@ -2654,7 +2654,7 @@ function rSec(){const c=calc();const jpT=c.jpMv;
   </table></div></div>
   <div class="pn"><div class="ph"><span>나) 미국</span><button class="bt" onclick="addHoldUS()">+ 종목추가</button></div><table>
     <thead><tr><th>코드</th><th>종목명</th><th class="r">수량</th><th class="r">취득원가</th><th class="r">현재가(USD)</th><th class="r">환율</th><th class="r">평가액</th><th class="r">손익</th><th class="r">수익률</th><th></th></tr></thead>
-    <tbody>${D.holdUS.map(h=>{const pl=h.mv-h.tc,rr=h.tc?(pl/h.tc*100):0;return`<tr><td class="b bl">${h.tk}</td><td>${h.nm}</td><td class="r m">${fm(h.sh)}</td><td class="r m">${fm(h.tc)}</td><td class="r m">${h.cpUsd}</td><td class="r m">${h.rate||SET.rates.USDJPY}</td><td class="r m b">${fm(h.mv)}</td><td class="r">${bg(pl)}</td><td class="r m rd">${rr.toFixed(2)}%</td><td><button class="del" onclick="editHoldUS(${h.id})" style="color:#2563eb;margin-right:4px">✏️</button><button class="del" onclick="delHoldUS(${h.id})">✕</button></td></tr>`;}).join('')}</tbody>
+    <tbody>${D.holdUS.map(h=>{const pl=h.mv-h.tc,rr=h.tc?(pl/h.tc*100):0;return`<tr><td class="b bl">${h.tk}</td><td>${h.nm}</td><td class="r m">${fm(h.sh)}</td><td class="r m">${fm(h.tc)}</td><td class="r m">${h.cpUsd}</td><td class="r m">${h.rate||SET.rates.USDJPY}</td><td class="r m b">${fm(h.mv)}</td><td class="r">${bg(pl)}</td><td class="r m ${rr>=0?'gn':'rd'}">${rr.toFixed(2)}%</td><td><button class="del" onclick="editHoldUS(${h.id})" style="color:#2563eb;margin-right:4px">✏️</button><button class="del" onclick="delHoldUS(${h.id})">✕</button></td></tr>`;}).join('')}</tbody>
   </table></div>
   <div class="pn"><div class="ph"><span>나-2) 외화예수금 (米国株購入用)</span><button class="bt" onclick="editFxDeposit()" style="font-size:11px">✏️ 편집</button></div>${fxUsdAmt>0?'<table><thead><tr><th>통화</th><th class="r">잔고</th><th class="r">취득환율</th><th class="r">취득금액(JPY)</th><th class="r">평가환율</th><th class="r">평가금액(JPY)</th><th class="r">평가손익</th></tr></thead><tbody><tr><td class="b bl">USD 米ドル</td><td class="r m">$'+fxUsdAmt.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</td><td class="r m">'+fxAvgRate.toFixed(4)+'</td><td class="r m b">'+fm(fxBookJpy)+'</td><td class="r m">'+fxCurRate.toFixed(4)+'</td><td class="r m b">'+fm(fxMvJpy)+'</td><td class="r">'+bg(fxPl)+'</td></tr></tbody></table>':'<div style="padding:20px;text-align:center;color:#64748b;font-size:12px">외화예수금 잔고가 없습니다. 편집 버튼으로 입력하세요.</div>'}</div>
   <div class="pn"><div class="ph">다) 전체</div><table><thead><tr><th>구분</th><th class="r">취득원가</th><th class="r">평가금액</th><th class="r">비중</th><th class="r">손익</th><th class="r">수익률</th></tr></thead>
@@ -2739,11 +2739,11 @@ function rFS(){
   const d=dynamicFS();const c=calc();
   // SGA: dynamically from journals
   // SGA: scan ALL expense accounts with balance (exclude NOE 540-546, tax 550+, startup 560+)
-  const sgaExclude=['537','540','541','542','543','544','545','546','550','551','552','553','560','561','562','563','564','565'];
+  const sgaExclude=['500','501','502','503','504','537','540','541','542','543','544','545','546','550','551','552','553','560','561','562','563','564','565'];
   const sga=D.accts.filter(ac=>ac.g==='비용'&&!sgaExclude.includes(ac.c)).map(ac=>({nm:ac.k,a:acctBalFY(ac.c)})).filter(x=>x.a!==0);
   // NOI: dynamically from journals
   // NOI: scan ALL revenue accounts with balance
-  const noi=D.accts.filter(ac=>ac.g==='수익').map(ac=>({nm:ac.k,a:acctBalFY(ac.c)})).filter(x=>x.a!==0);
+  const noi=D.accts.filter(ac=>ac.g==='수익'&&['400','415','416','417'].indexOf(ac.c)<0).map(ac=>({nm:ac.k,a:acctBalFY(ac.c)})).filter(x=>x.a!==0);
   // 평가이익 → 영업외수익에 추가
   if(!d.useJEval&&d.evalGain>0) noi.push({nm:"유가증권평가이익(미실현)",a:d.evalGain,n:"시가기준 자동반영 · 결산 시 📋결산조정 필요"});
   // NOE
@@ -2756,7 +2756,7 @@ function rFS(){
   ].filter(x=>x.a>0);
 
   return '<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><div class="pt">재무제표</div>'+fySelector()+'</div><button class="bt" onclick="exportFSWord()" style="background:#2563eb;font-size:11px">📥 워드 내보내기 (日本語)</button></div><div class="tabs"><button class="tab on" data-tab="pl">손익계산서</button><button class="tab" data-tab="bs">대차대조표</button><button class="tab" data-tab="tx">법인세추정</button><button class="tab" data-tab="monthly" onclick="showMonthlyTab(this)">월차추이</button><button class="tab" data-tab="expense" onclick="showExpenseTab(this)">비용분석</button><button class="tab" data-tab="cashflow">현금흐름</button><button class="tab" data-tab="taxsum">소비세</button><button class="tab" data-tab="withholding">원천징수</button><button class="tab" data-tab="fyrep">결산자료</button><button class="tab" data-tab="trial">시산표</button></div>'+
-  '<div id="TC"><div class="pn" style="padding:18px;max-width:680px"><div style="text-align:center;margin-bottom:16px"><div style="font-size:16px;font-weight:700">손 익 계 산 서</div><div style="font-size:12px;color:#64748b">태성주식회사 · 제'+curFY()+'기 ('+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end+') · 단위:엔</div></div>'+
+  '<div id="TC"><div class="pn" style="padding:18px;max-width:680px"><div style="text-align:center;margin-bottom:16px"><div style="font-size:16px;font-weight:700">손 익 계 산 서</div><div style="font-size:12px;color:#64748b">'+SITE.company+' · 제'+curFY()+'기 ('+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end+') · 단위:엔</div></div>'+
   // ── Ⅰ 매출액 ──
   (function(){window._plN=0;return '';})()+
   '<div class="fr h"><span>'+_rn()+' 매출액</span><span class="m">'+fm(d.sales)+'</span></div>'+
@@ -2883,7 +2883,7 @@ function rRpt(){
   _BO.slice().sort(function(a,b){return (a.dt||'').localeCompare(b.dt||'');}).forEach((d,i)=>{cO+=d.amt;bkOutRows+='<tr class="'+(i%2?'a':'')+'"><td class="mu m">'+d.dt+'</td><td>'+d.cat+'</td><td class="r m rd">'+fm(d.amt)+'</td><td class="r m">'+fm(cO)+'</td></tr>';});
 
   return '<div style="max-width:1100px" id="rptContent">'+
-    '<div style="text-align:center;margin-bottom:20px"><div contenteditable="true" style="font-size:22px;font-weight:700;color:#1e3a5f">태성㈜ 자금운용보고서</div><div style="font-size:11px;color:#64748b;margin-top:2px">'+(recScope()==='all'?'전기간 누적 (제1기~제'+curFY()+'기)':'제'+curFY()+'기 '+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end)+'</div><div style="font-size:13px;color:#64748b;margin-top:4px">'+rptDt()+' 기준</div></div>'+
+    '<div style="text-align:center;margin-bottom:20px"><div contenteditable="true" style="font-size:22px;font-weight:700;color:#1e3a5f">'+SITE.short+' 자금운용보고서</div><div style="font-size:11px;color:#64748b;margin-top:2px">'+(recScope()==='all'?'전기간 누적 (제1기~제'+curFY()+'기)':'제'+curFY()+'기 '+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end)+'</div><div style="font-size:13px;color:#64748b;margin-top:4px">'+rptDt()+' 기준</div></div>'+
     '<div class="no-print" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e6ed;border-radius:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:600">보고 범위:</span>'+fySelector()+scopeSelector()+'<span style="font-size:11px;color:#64748b">현재 <b>'+scopeLabel()+'</b> 기준으로 3·4번 항목이 집계됩니다</span></div>'+
     '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="bt" onclick="window.print()">🖨 인쇄 (A4)</button><button class="bt" onclick="exportWord()" style="background:#2563eb">📥 워드 내보내기</button><button class="bt" onclick="saveRptEdits()" style="background:#059669">💾 편집 저장</button><button class="bt gh" onclick="clearRptEdits()">🔄 원본 복원</button></div>'+
 
@@ -2896,10 +2896,10 @@ function rRpt(){
     '<tr><td>지출</td><td class="r m" style="color:#dc2626">('+fm(rptOut)+')</td><td class="mu" style="font-size:10px">카드·정산·役員報酬·EB·수수료 등</td></tr>'+
     '<tr class="a"><td>증권계좌→법인 이체</td><td class="r m gn">'+fm(secToCorp)+'</td><td class="mu" style="font-size:10px">증권계좌에서 法人계좌로 이체분</td></tr>'+
     (loanIn>0?'<tr style="font-size:10px;color:#64748b"><td>　참고) 役員借入金 '+fm(loanIn)+'</td><td class="r m" style="color:#64748b">0</td><td class="mu" style="color:#64748b;font-size:10px">法人계좌→증권계좌 즉시 이체 (110 잔액 영향 0)</td></tr>':'')+
-    '<tr class="a" style="font-weight:700"><td>법인계좌잔액---(1)</td><td class="r m b">'+fm(c.bb)+'</td><td class="mu" style="font-size:10px">미츠이스미토모 · 자본금+수입−지출+이체</td></tr>'+
+    '<tr class="a" style="font-weight:700"><td>법인계좌잔액---(1)</td><td class="r m b">'+fm(c.bb)+'</td><td class="mu" style="font-size:10px">'+SITE.bank+' · 자본금+수입−지출+이체</td></tr>'+
     '<tr><td>증권예수금</td><td class="r m">'+fm(c.secDep)+'</td><td></td></tr>'+
     '<tr class="a"><td>유가증권평가액</td><td class="r m">'+fm(c.allMv)+'</td><td></td></tr>'+
-    '<tr style="font-weight:700"><td>증권계좌잔액---(2)</td><td class="r m b">'+fm(c.secBal)+'</td><td class="mu">SMBC닛코증권</td></tr>'+
+    '<tr style="font-weight:700"><td>증권계좌잔액---(2)</td><td class="r m b">'+fm(c.secBal)+'</td><td class="mu">'+SITE.broker+'</td></tr>'+
     '<tr class="t"><td>총보유자산합계</td><td class="r m">'+fm(c.bb+c.secBal)+'</td><td class="mu">(1)+(2)</td></tr>'+
     (c.totA!==(c.bb+c.secBal)?'<tr style="background:#dbeafe"><td style="font-weight:700;color:#2563eb">총자산합계 (B/S기준)</td><td class="r m b" style="color:#2563eb">'+fm(c.totA)+'</td><td class="mu" style="font-size:10px">'+otherAssetDesc()+' 포함</td></tr>':'')+
     '</tbody></table></div>'+
@@ -2969,7 +2969,7 @@ function rRpt(){
 // ===== DATA BACKUP / RESTORE =====
 function exportBackup(){
   const backup={
-    version:'taesung_v26',
+    version:SITE.key+'_v26',
     exportDate:new Date().toISOString(),
     data:D,
     settings:SET,
@@ -2980,7 +2980,7 @@ function exportBackup(){
   const url=URL.createObjectURL(blob);
   const a2=document.createElement('a');
   a2.href=url;
-  a2.download='taesung_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  a2.download=SITE.key+'_backup_'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a2);a2.click();document.body.removeChild(a2);
   URL.revokeObjectURL(url);
   alert('백업 완료!\n파일: '+a2.download);
@@ -3122,7 +3122,7 @@ function exportGLExcel(){
     bal[j.cr].cr+=j.amt;bal[j.cr].entries.push({...j,isDr:false,dispDt:jDispDate(j),sortKey:jSortKey(j)});
   });
   let html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>td,th{mso-number-format:"\@"}</style></head><body>';
-  html+='<h2 style="font-size:14pt;color:#1e3a5f">泰成株式会社　総勘定元帳</h2>';
+  html+='<h2 style="font-size:14pt;color:#1e3a5f">'+SITE.ja+'　総勘定元帳</h2>';
   html+='<p style="font-size:9pt;color:#666">第'+curFY()+'期　'+fyWareki()+'</p><br>';
   
   const groups={"자산":"資産","부채":"負債","순자산":"純資産","수익":"収益","비용":"費用"};
@@ -3146,7 +3146,7 @@ function exportGLExcel(){
   html+='</body></html>';
   const blob=new Blob([html],{type:'application/vnd.ms-excel'});
   const url=URL.createObjectURL(blob);const a2=document.createElement('a');
-  a2.href=url;a2.download='泰成_総勘定元帳_'+new Date().toISOString().slice(0,10)+'.xls';
+  a2.href=url;a2.download=SITE.jaShort+'_総勘定元帳_'+new Date().toISOString().slice(0,10)+'.xls';
   document.body.appendChild(a2);a2.click();document.body.removeChild(a2);URL.revokeObjectURL(url);
 }
 
@@ -3187,7 +3187,7 @@ function exportFSWord(){
   html+=`
 <div class="stamp"><div class="s1">決裁</div><div class="s2">本人専決</div></div>
 <h1>損 益 計 算 書</h1>
-<div class="sub">泰成株式会社<br>第${curFY()}期　${fyWareki()}<br>（単位：円）</div>
+<div class="sub">${SITE.ja}<br>第${curFY()}期　${fyWareki()}<br>（単位：円）</div>
 
 <table>
 <tr><th style="width:35%">科目</th><th class="r" style="width:20%">内訳</th><th class="r" style="width:20%">小計</th><th class="r" style="width:25%">合計</th></tr>
@@ -3199,14 +3199,14 @@ ${(d.cogs!==0||d.purchase!==0)?'<tr class="sec"><td colspan="3">Ⅱ　売上原�
 <tr class="gap"><td colspan="4"></td></tr>
 
 <tr class="sec"><td colspan="4">Ⅲ　販売費及び一般管理費</td></tr>
-${(function(){var excl=['537','540','541','542','543','544','545','546','550','551','552','553','560','561','562','563','564','565'];var r='';D.accts.filter(function(ac){return ac.g==='비용'&&excl.indexOf(ac.c)<0;}).forEach(function(ac){var b=acctBalFY(ac.c);if(b>0)r+='<tr><td>　'+(ac.n||ac.k)+'</td><td class="r">'+fm(b)+'</td><td></td><td></td></tr>';});return r;})()}
+${(function(){var excl=['500','501','502','503','504','537','540','541','542','543','544','545','546','550','551','552','553','560','561','562','563','564','565'];var r='';D.accts.filter(function(ac){return ac.g==='비용'&&excl.indexOf(ac.c)<0;}).forEach(function(ac){var b=acctBalFY(ac.c);if(b>0)r+='<tr><td>　'+(ac.n||ac.k)+'</td><td class="r">'+fm(b)+'</td><td></td><td></td></tr>';});return r;})()}
 <tr class="sub"><td>　販管費合計</td><td></td><td class="r b">${fm(d.sgaT)}</td><td></td></tr>
 <tr><td>　創立費</td><td></td><td class="r">${fm(d.su)}</td><td></td></tr>
 <tr class="sub"><td>${d.opInc>=0?'営業利益':'営業損失'}</td><td></td><td></td><td class="r b" style="color:${d.opInc>=0?'#27ae60':'#c0392b'}">${fm(d.opInc)}</td></tr>
 <tr class="gap"><td colspan="4"></td></tr>
 
 <tr class="sec"><td colspan="4">Ⅳ　営業外収益</td></tr>
-${(function(){var r='';D.accts.filter(function(ac){return ac.g==='수익'&&ac.c!=='414';}).forEach(function(ac){var b=acctBalFY(ac.c);if(b>0)r+='<tr><td>　'+(ac.n||ac.k)+'</td><td class="r">'+fm(b)+'</td><td></td><td></td></tr>';});if(d.evalGain>0)r+='<tr><td>　有価証券評価益（未実現）</td><td class="r">'+fm(d.evalGain)+'</td><td></td><td></td></tr><tr><td colspan="4" class="note">　　※保有銘柄の時価基準により自動反映</td></tr>';return r;})()}
+${(function(){var r='';D.accts.filter(function(ac){return ac.g==='수익'&&['400','414','415','416','417'].indexOf(ac.c)<0;}).forEach(function(ac){var b=acctBalFY(ac.c);if(b>0)r+='<tr><td>　'+(ac.n||ac.k)+'</td><td class="r">'+fm(b)+'</td><td></td><td></td></tr>';});if(d.evalGain>0)r+='<tr><td>　有価証券評価益（未実現）</td><td class="r">'+fm(d.evalGain)+'</td><td></td><td></td></tr><tr><td colspan="4" class="note">　　※保有銘柄の時価基準により自動反映</td></tr>';return r;})()}
 <tr class="sub"><td>　営業外収益合計</td><td></td><td></td><td class="r b">${fm(d.noiT)}</td></tr>
 <tr class="gap"><td colspan="4"></td></tr>
 
@@ -3228,7 +3228,7 @@ ${d.evalLoss>0?'<tr><td>　有価証券評価損（未実現）</td><td class="r
 
 <div class="stamp"><div class="s1">決裁</div><div class="s2">本人専決</div></div>
 <h1>貸 借 対 照 表</h1>
-<div class="sub">泰成株式会社<br>第${curFY()}期　${warekiDate(d.bsEnd)}現在<br>（単位：円）</div>
+<div class="sub">${SITE.ja}<br>第${curFY()}期　${warekiDate(d.bsEnd)}現在<br>（単位：円）</div>
 
 <table>
 <tr><th style="width:40%">科目</th><th class="r" style="width:20%">内訳</th><th class="r" style="width:20%">小計</th><th class="r" style="width:20%">合計</th></tr>
@@ -3258,12 +3258,12 @@ ${d.retainedBal!==0?'<tr><td>　前期繰越利益剰余金</td><td class="r">'+
 <tr class="total" style="background:#0d1b3e"><td>負債・純資産合計</td><td></td><td></td><td class="r" style="font-size:12pt">${fm(d.totL+d.totE)}</td></tr>
 </table>
 
-<div class="footer">泰成株式会社 財務管理システム ｜ 出力日: ${dateStr} ｜ 第${curFY()}期 ${fyWareki()}</div>
+<div class="footer">${SITE.ja} 財務管理システム ｜ 出力日: ${dateStr} ｜ 第${curFY()}期 ${fyWareki()}</div>
 </body></html>`;
 
   const blob=new Blob([html],{type:'application/msword'});
   const url=URL.createObjectURL(blob);const a2=document.createElement('a');
-  a2.href=url;a2.download='泰成_財務諸表_'+new Date().toISOString().slice(0,10)+'.doc';
+  a2.href=url;a2.download=SITE.jaShort+'_財務諸表_'+new Date().toISOString().slice(0,10)+'.doc';
   document.body.appendChild(a2);a2.click();document.body.removeChild(a2);URL.revokeObjectURL(url);
 }
 
@@ -3918,7 +3918,7 @@ function rTaxSummary(){
     h+='</tbody></table>';
     if(A.den>0&&!A.fullDeduct&&Math.abs(A.ippan-A.kobetsu)>0){
       h+='<div style="margin-top:8px;padding:8px;background:#eff6ff;border-radius:6px;font-size:11px"><b>→ '+better+'가 '+fm(Math.abs(A.ippan-A.kobetsu))+'엔 유리</b><br>'+
-         '태성은 매입세액의 '+(A.inTax?Math.round(U['非課税売上対応']/A.inTax*100):0)+'%가 537 증권매매수수료(非課税売上対応)라 個別対応方式에서는 이 부분이 <b>전액 공제 불가</b>가 됩니다. 一括比例配分方式은 전체에 割合을 곱하므로 537분도 일부 공제됩니다.</div>';
+         SITE.name+'은(는) 매입세액의 '+(A.inTax?Math.round(U['非課税売上対応']/A.inTax*100):0)+'%가 537 증권매매수수료(非課税売上対応)라 個別対応方式에서는 이 부분이 <b>전액 공제 불가</b>가 됩니다. 一括比例配分方式은 전체에 割合을 곱하므로 537분도 일부 공제됩니다.</div>';
     }
     h+='<div style="font-size:10px;color:#d97706;margin-top:6px">※ 一括比例配分方式은 <b>2년 계속 적용 의무</b>가 있습니다. 증권 매매가 줄고 과세매출이 커지면 유불리가 뒤집힐 수 있으니 채택 전 2년치를 전망해보세요.<br>※ 割合이 95% 이상이면 안분 없이 전액공제이므로 방식 선택 자체가 불필요합니다.</div></div>';
   }
@@ -4033,9 +4033,9 @@ function setTaxClsBulk(cls){
           : keep ? ids.length+'건을 税区分 변경 없이 「확인완료」로 표시합니다.'
                  : ids.length+'건의 税区分을 「'+cls+'」로 지정합니다.\n금액·계정은 변경되지 않습니다.';
   if(!confirm(msg+'\n\n계속하시겠습니까?')) return;
-  try{ localStorage.setItem('taesung_taxcls_BACKUP2', JSON.stringify(D.journals.map(function(j){return {id:j.id,taxCls:j.taxCls||'',taxRev:j.taxRev||0};}))); }
+  try{ localStorage.setItem(SITE.key+'_taxcls_BACKUP2', JSON.stringify(D.journals.map(function(j){return {id:j.id,taxCls:j.taxCls||'',taxRev:j.taxRev||0};}))); }
   catch(e){ return toast('백업 실패 — 중단합니다','error'); }
-  if(!localStorage.getItem('taesung_taxcls_BACKUP2')) return toast('백업 검증 실패 — 중단합니다','error');
+  if(!localStorage.getItem(SITE.key+'_taxcls_BACKUP2')) return toast('백업 검증 실패 — 중단합니다','error');
   var m={}; ids.forEach(function(i){m[i]=1;});
   var n=0;
   D.journals.forEach(function(j){
@@ -4070,15 +4070,15 @@ function runTaxNorm(){
   var plan=taxNormPlan();
   if(!plan.length) return toast('이미 전부 정규화되어 있습니다','info');
   if(!confirm('税区分 '+plan.length+'건을 표준 구분으로 변환합니다.\n금액·계정은 변경되지 않습니다.\n\n계속하시겠습니까?')) return;
-  try{ localStorage.setItem('taesung_taxcls_BACKUP', JSON.stringify(D.journals.map(function(j){return {id:j.id,taxCls:j.taxCls||''};}))); }
+  try{ localStorage.setItem(SITE.key+'_taxcls_BACKUP', JSON.stringify(D.journals.map(function(j){return {id:j.id,taxCls:j.taxCls||''};}))); }
   catch(e){ return toast('백업 실패 — 중단합니다: '+e.message,'error'); }
-  if(!localStorage.getItem('taesung_taxcls_BACKUP')) return toast('백업 검증 실패 — 중단합니다','error');
+  if(!localStorage.getItem(SITE.key+'_taxcls_BACKUP')) return toast('백업 검증 실패 — 중단합니다','error');
   var m={}; plan.forEach(function(p){m[p.id]=p.to;});
   var n=0; D.journals.forEach(function(j){ if(m[j.id]!==undefined){ j.taxCls=m[j.id]; n++; } });
   saveD();
   var raw=localStorage.getItem(DKEY);
   if(!raw){ return toast('저장 검증 실패','error'); }
-  toast('税区分 정규화 완료: '+n+'건 (백업 taesung_taxcls_BACKUP)','ok');
+  toast('税区分 정규화 완료: '+n+'건 (백업 '+SITE.key+'_taxcls_BACKUP)','ok');
   goTab('fs','taxsum');
 }
 
@@ -4428,7 +4428,7 @@ function rTrialBalance(mode,dateVal){
   else sumHtml+='<span style="color:#dc2626;font-weight:600">✗ 차대불일치 '+fm(diffCheck)+'</span>';
   sumHtml+='</div>';
   
-  return '<div class="pn" style="padding:14px"><div style="text-align:center;margin-bottom:12px"><div style="font-size:16px;font-weight:700">'+titleMap[mode]+'</div><div style="font-size:12px;color:#64748b">태성주식회사 (단위:엔)</div></div>'+modeHtml+tHtml+sumHtml+'</div>';
+  return '<div class="pn" style="padding:14px"><div style="text-align:center;margin-bottom:12px"><div style="font-size:16px;font-weight:700">'+titleMap[mode]+'</div><div style="font-size:12px;color:#64748b">'+SITE.company+' (단위:엔)</div></div>'+modeHtml+tHtml+sumHtml+'</div>';
 }
 
 // ===== 자산관리: 고정자산대장 / 리스·렌탈 / 계약서 관리 =====
@@ -4960,9 +4960,9 @@ function rContractTab(){
 
   var html='<div class="pn" style="padding:14px"><div style="font-size:14px;font-weight:700;margin-bottom:12px">📁 계약 등록</div>';
   html+='<div class="fg">';
-  html+='<div><label>계약명 *</label><input id="ct_name" placeholder="예: SMBC닛코증권 특정구좌"></div>';
+  html+='<div><label>계약명 *</label><input id="ct_name" placeholder="예: '+SITE.broker+' 특정구좌"></div>';
   html+='<div><label>구분</label><select id="ct_type"><option value="securities">증권</option><option value="banking">은행</option><option value="lease">리스</option><option value="insurance">보험</option><option value="service">서비스</option><option value="other">기타</option></select></div>';
-  html+='<div><label>상대방</label><input id="ct_counterparty" placeholder="SMBC日興証券"></div>';
+  html+='<div><label>상대방</label><input id="ct_counterparty" placeholder="'+SITE.broker+'"></div>';
   html+='<div><label>만기 알림 (일전)</label><input type="number" id="ct_alert" value="30"></div>';
   html+='<div><label>시작일</label><input type="date" id="ct_start"></div>';
   html+='<div><label>종료일</label><input type="date" id="ct_end"></div>';
@@ -5115,7 +5115,7 @@ function rTxTab(){
   
   return '<div class="pn" style="padding:18px;max-width:520px">'+
     '<div style="text-align:center;font-size:14px;font-weight:700;margin-bottom:4px">법인세 등 추정 상세</div>'+
-    '<div style="text-align:center;font-size:10px;color:#64748b;margin-bottom:14px">태성주식회사 (자본금1천만엔, 도쿄도, 소규모법인)</div>'+
+    '<div style="text-align:center;font-size:10px;color:#64748b;margin-bottom:14px">'+SITE.company+' ('+SITE.note+')</div>'+
     '<div class="fr h"><span>경상이익 (과세소득)</span><span class="m">'+fm(oi)+'</span></div>'+
     '<div style="height:8px"></div>'+
     '<div class="fr h" style="color:#1e3a5f"><span>① 국세</span></div>'+

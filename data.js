@@ -1307,7 +1307,7 @@ const DEF_SET = {"rates":{"USDJPY":159.35,"JPYKRW":9.12},"reportDate":"","curFY"
 
 let SET;
 
-try{const sv=localStorage.getItem('taesung_settings');SET=sv?{...DEF_SET,...JSON.parse(sv),rates:{...DEF_SET.rates,...(JSON.parse(sv).rates||{})}}:{...DEF_SET};}catch(e){SET={...DEF_SET};}
+try{const sv=localStorage.getItem(SITE.key+'_settings');SET=sv?{...DEF_SET,...JSON.parse(sv),rates:{...DEF_SET.rates,...(JSON.parse(sv).rates||{})}}:{...DEF_SET};}catch(e){SET={...DEF_SET};}
 
 const INIT_VENDORS = [
 {"id":1,"name":"みずほ銀行","note":"법인계좌"},

@@ -1,16 +1,25 @@
-/* 구글 로그인. 실제 접근 제한은 Firestore 보안 규칙이 하고, 이 파일은 로그인 화면과 상태만 담당 */
+/* 로그인 화면. 실제 접근 제한은 Firestore 보안 규칙이 하고, 이 파일은 화면과 상태만 담당 */
 (function(){
 'use strict';
-var root=document.documentElement,btn=document.getElementById('gateBtn'),msg=document.getElementById('gateMsg'),off=document.getElementById('gateOff'),auth=null;
-var open=function(){root.classList.remove('locked');window.dispatchEvent(new Event('resize'));};
+var root=document.documentElement,el=function(i){return document.getElementById(i);},btn=el('gateBtn'),msg=el('gateMsg'),off=el('gateOff'),auth=null;
+el('gateCo').textContent=SITE.demo?'재무관리 시스템':SITE.company;
+var open=function(){root.classList.remove('locked');if(typeof cur!=='undefined'&&cur==='dash')go('dash');};
 var say=function(t){msg.textContent=t||'';};
+if(SITE.demo){   // 시연 사이트: 로그인 화면은 보여주되 로그인 없이 들어감. 주소 끝에 #demo를 붙이면 바로 열림
+  el('gateDemoW').hidden=false;
+  el('gateDemo').onclick=function(){uiSetUser(null);open();};
+  btn.onclick=function(){say('시연에서는 로그인하지 않아도 됩니다. 아래 버튼으로 들어가세요.');};
+  window.uiLogout=function(){root.classList.add('locked');};
+  if(location.hash==='#demo')el('gateDemo').onclick();
+  return;
+}
 off.onclick=function(){uiSetUser(null);open();};
-try{auth=firebase.auth();}catch(e){}
-if(!auth){btn.disabled=true;say('로그인 서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');off.style.display='block';return;}
+try{if(db)auth=firebase.auth();}catch(e){}
+if(!auth){btn.disabled=true;say('로그인 서버에 연결할 수 없습니다. 인터넷 연결을 확인하고 새로고침해 주세요.');off.hidden=false;return;}
 auth.languageCode='ko';
 btn.onclick=function(){
-  say('');btn.disabled=true;var p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  auth.signInWithPopup(p).catch(function(e){
+  say('');btn.disabled=true;var P=firebase.auth.Auth.Persistence,p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  auth.setPersistence(el('gateKeep').checked?P.LOCAL:P.SESSION).then(function(){return auth.signInWithPopup(p);}).catch(function(e){
     say(e.code==='auth/popup-blocked'?'브라우저가 로그인 창을 막았습니다. 팝업을 허용한 뒤 다시 눌러 주세요.':/popup-closed|cancelled/.test(e.code||'')?'':e.code==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.':'로그인하지 못했습니다. ('+(e.code||e.message)+')');
   }).then(function(){btn.disabled=false;});
 };
