@@ -1112,21 +1112,21 @@ function rExpenseAnalysis(){
   
   // Build chart (simple bar)
   var maxMonth=Math.max.apply(null,months.map(function(m){return monthlyData[m];}));
-  var chartHtml='<div style="display:flex;align-items:flex-end;gap:4px;height:120px;margin:10px 0;padding:10px 0;border-bottom:1px solid #e2e6ed">';
+  var chartHtml='<div style="display:flex;align-items:flex-end;gap:4px;height:150px;margin:14px 0;padding:10px 0;border-bottom:1px solid #e2e6ed">';
   months.forEach(function(m,i){
     var val=monthlyData[m];
-    var h=maxMonth>0?Math.max(2,Math.round(val/maxMonth*100)):0;
-    chartHtml+='<div style="flex:1;text-align:center"><div style="background:#3b82f6;height:'+h+'px;border-radius:3px 3px 0 0;margin:0 2px" title="'+monthLabels[i]+': '+fm(val)+'"></div><div style="font-size:8px;color:#64748b;margin-top:2px">'+monthLabels[i].slice(0,-1)+'</div></div>';
+    var h=maxMonth>0?Math.round(val/maxMonth*100):0;
+    chartHtml+='<div style="flex:1;text-align:center"><div style="background:var(--ai,#1d4f91);height:'+h+'px;border-radius:3px 3px 0 0;margin:0 2px" title="'+monthLabels[i]+': '+fm(val)+'"></div><div style="font-size:8px;color:#64748b;margin-top:2px">'+monthLabels[i].slice(0,-1)+'</div></div>';
   });
   chartHtml+='</div>';
   
   // Pie-like summary (horizontal bar)
   var pieHtml='<div style="margin:10px 0">';
-  var colors=['#3b82f6','#059669','#d97706','#dc2626','#7c3aed','#0891b2','#be185d','#65a30d','#c2410c','#6366f1'];
+  var colors=['var(--ai,#1d4f91)'];
   expAccts.forEach(function(ac,i){
     var pct=grandTotal>0?((ac.total/grandTotal)*100).toFixed(1):'0';
-    var w=grandTotal>0?Math.max(2,Math.round(ac.total/grandTotal*100))+'%':'0%';
-    pieHtml+='<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:11px"><span style="width:10px;height:10px;background:'+colors[i%10]+';border-radius:2px;flex-shrink:0"></span><span style="width:100px;flex-shrink:0">'+ac.k+'</span><div style="flex:1;background:#f1f5f9;border-radius:3px;height:14px"><div style="width:'+w+';background:'+colors[i%10]+';height:100%;border-radius:3px"></div></div><span style="width:80px;text-align:right;font-weight:600">'+fm(ac.total)+'</span><span style="width:40px;text-align:right;color:#64748b">'+pct+'%</span></div>';
+    var w=grandTotal>0?Math.max(.3,ac.total/expAccts[0].total*100).toFixed(1)+'%':'0%';
+    pieHtml+='<div style="display:flex;align-items:center;gap:8px;padding:3px 0;font-size:11px"><span style="width:130px;flex-shrink:0">'+ac.k+'</span><div style="flex:1;background:#f1f5f9;border-radius:3px;height:14px"><div style="width:'+w+';background:'+colors[0]+';height:100%;border-radius:3px"></div></div><span style="width:80px;text-align:right;font-weight:600">'+fm(ac.total)+'</span><span style="width:40px;text-align:right;color:#64748b">'+pct+'%</span></div>';
   });
   pieHtml+='<div style="display:flex;justify-content:flex-end;padding-top:6px;border-top:1px solid #e2e6ed;font-weight:700;font-size:12px">합계: '+fm(grandTotal)+'</div></div>';
   
@@ -1178,7 +1178,7 @@ function toast(msg,type){
 }
 
 // ===== UTILS =====
-const fm=n=>n==null?"-":new Intl.NumberFormat("ja-JP").format(Math.round(n));
+const fm=n=>n==null?"-":new Intl.NumberFormat("ja-JP").format(Math.round(n)||0);
 const fy=n=>n==null?"-":"¥"+fm(n);
 const fys=n=>n==null?"-":(n<0?"-¥":"+¥")+fm(Math.abs(n)); // 부호 있는 금액 (실현손익 등)
 const bg=v=>'<span class="bg '+(v>=0?'p':'n')+'">'+(v>=0?'+':'')+fm(v)+'</span>';
@@ -2026,8 +2026,8 @@ function showGLDetail(code){
     bal+=isDb?(dr-cr):(cr-dr);
     entries.push({id:j.id,dt:jDispDate(j),no:j.no,desc:j.desc,dr,cr,bal});
   });
-  showModal(`【${a.k}】 ${code} (${a.g}) — 残高: ${fm(bal)}円`,`
-    <div style="max-height:500px;overflow-y:auto"><table><thead><tr><th>日付</th><th>伝票</th><th>摘要</th><th class="r">借方</th><th class="r">貸方</th><th class="r">残高</th></tr></thead>
+  showModal(`【${a.k}】 ${code} (${a.g}) 제${curFY()}기 증감 ${fm(bal)}엔`,`
+    <div style="max-height:500px;overflow-y:auto"><table class="glt"><thead><tr><th>일자</th><th>전표</th><th>적요</th><th class="r">차변</th><th class="r">대변</th><th class="r">누계</th></tr></thead>
     <tbody>${entries.map((e,i)=>`<tr class="${i%2?'a':''}" onclick="closeModal();viewSlip(${e.id})" style="cursor:pointer" onmouseenter="this.style.background='#f0f9ff'" onmouseleave="this.style.background='${i%2?'#f8f9fb':''}'"><td class="mu m" style="font-size:10px">${e.dt}</td><td style="color:#2563eb;font-size:10px">${e.no}</td><td>${e.desc||''}</td><td class="r m">${e.dr?fm(e.dr):''}</td><td class="r m">${e.cr?fm(e.cr):''}</td><td class="r m b">${fm(e.bal)}</td></tr>`).join('')}</tbody></table></div>
     <div style="font-size:9px;color:#94a3b8;margin-top:6px">전표를 클릭하면 상세보기로 이동합니다</div>`);
 }
@@ -2669,7 +2669,7 @@ function rRealTab(){const c=calc();const _fy=curFY();
   const _sub={}; D.real.forEach(function(r){var f=recFY(r); if(!_sub[f])_sub[f]={n:0,tc:0,sa:0,net:0}; _sub[f].n++; _sub[f].tc+=r.tc||0; _sub[f].sa+=r.sa||0; _sub[f].net+=r.net||0;});
   return `<div class="pn"><div class="ph"><div style="display:flex;align-items:center;gap:10px"><span>수익실현 내역 (${scopeLabel()} ${RL.length}건)</span>${fySelector()}${scopeSelector()}</div><button class="bt gn" onclick="addReal()">+ 내역추가</button></div>
   <div style="overflow-x:auto"><table style="min-width:1150px"><thead><tr><th>확정일</th><th>코드</th><th>종목명</th><th class="r">수량</th><th class="r">매수금액</th><th class="r">매수수수료</th><th class="r">매수소비세</th><th class="r">취득원가</th><th class="r">매도금액</th><th class="r">매도수수료</th><th class="r">매도소비세</th><th class="r">순수익</th><th class="r">수익률</th><th></th></tr></thead>
-  <tbody>${RL.map((r,i)=>`<tr class="${i%2?'a':''}"><td class="mu m">${r.dt}<span style="font-size:9px;color:#94a3b8;margin-left:4px">${recFY(r)}기</span></td><td class="b bl">${r.tk}</td><td>${r.nm}</td><td class="r m">${fm(r.sh)}</td><td class="r m">${fm(r.buyAmt)}</td><td class="r m mu">${fm(r.bC)}</td><td class="r m rd">${fm(r.bT)}</td><td class="r m b">${fm(r.tc)}</td><td class="r m">${fm(r.sa)}</td><td class="r m mu">${fm(r.sC)}</td><td class="r m rd">${fm(r.sT)}</td><td class="r">${bg(r.net)}</td><td class="r m gn">${r.rr.toFixed(2)}%</td><td><button class="del" onclick="editReal(${r.id})" style="color:#2563eb;margin-right:4px">✏️</button><button class="del" onclick="delReal(${r.id})">✕</button></td></tr>`).join('')}</tbody>
+  <tbody>${RL.map((r,i)=>`<tr class="${i%2?'a':''}"><td class="mu m">${r.dt}<span style="font-size:9px;color:#94a3b8;margin-left:4px">${recFY(r)}기</span></td><td class="b bl">${r.tk}</td><td>${r.nm}</td><td class="r m">${fm(r.sh)}</td><td class="r m">${fm(r.buyAmt)}</td><td class="r m mu">${fm(r.bC)}</td><td class="r m rd">${fm(r.bT)}</td><td class="r m b">${fm(r.tc)}</td><td class="r m">${fm(r.sa)}</td><td class="r m mu">${fm(r.sC)}</td><td class="r m rd">${fm(r.sT)}</td><td class="r">${bg(r.net)}</td><td class="r m ${r.rr>=0?'gn':'rd'}">${r.rr.toFixed(2)}%</td><td><button class="del" onclick="editReal(${r.id})" style="color:#2563eb;margin-right:4px">✏️</button><button class="del" onclick="delReal(${r.id})">✕</button></td></tr>`).join('')}</tbody>
   ${(function(){
     // 전기간 표시일 때만 회기별 소계행 삽입
     if(recScope()!=='all') return '';
@@ -2784,7 +2784,7 @@ function rFS(){
   '<div class="fr"><span>'+_rn()+' 법인세 등</span><span class="m">'+fm(d.ct)+'</span></div>'+
   (d.taxNotBooked?'<div class="fr i" style="font-size:10px;color:#d97706"><span>　⚠️ 전표 미계상 — 추정 '+fm(d.estTax)+' (법인세추정 탭에서 전표 생성)</span><span></span></div>':'')+
     (d.ct!==d.estTax?'<div style="font-size:9px;color:#d97706;padding:2px 16px">※ 추정세액 '+fm(d.estTax)+' (법인세추정탭에서 전표 갱신 가능)</div>':'')+
-  '<div style="display:flex;justify-content:space-between;padding:12px 14px;font-size:16px;font-weight:700;border-top:3px solid #e2e6ed;margin-top:8px;background:#d1fae560;border-radius:0 0 6px 6px"><span>당기순이익</span><span style="color:'+(d.ni>=0?'#059669':'#dc2626')+'" class="m">'+fy(d.ni)+'</span></div>'+
+  '<div style="display:flex;justify-content:space-between;padding:12px 14px;font-size:16px;font-weight:700;border-top:3px solid #e2e6ed;margin-top:8px;background:#f1f5f9;border-radius:0 0 6px 6px"><span>당기순이익</span><span style="color:'+(d.ni>=0?'#059669':'#dc2626')+'" class="m">'+fy(d.ni)+'</span></div>'+
   '<div class="ib" style="margin-top:8px;font-size:10px">💡 제'+curFY()+'기 ('+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end+') · 매출원가 = 기초재고 + 당기매입 − 기말재고<br>💡 유가증권평가손·법인세는 결산전표 우선, 없으면 시가 기준 자동 추정</div>'+
   '</div></div>';
 }
@@ -2874,7 +2874,7 @@ function rRpt(){
   // Build realized table
   let realRows='';
   RL2.forEach((r,i)=>{
-    realRows+='<tr class="'+(i%2?'a':'')+'"><td class="mu m">'+r.dt+'</td><td class="b bl">'+r.tk+'</td><td>'+r.nm+'</td><td class="r m">'+fm(r.sh)+'</td><td class="r m">'+fm(r.buyAmt)+'</td><td class="r m mu">'+fm(r.bC+r.bT)+'</td><td class="r m b">'+fm(r.tc)+'</td><td class="r m">'+fm(r.sp)+'</td><td class="r m">'+fm(r.sa)+'</td><td class="r m">'+fm(r.gr)+'</td><td class="r m mu">'+fm(r.sC+r.sT)+'</td><td class="r">'+bg(r.net)+'</td><td class="r m gn">'+r.rr.toFixed(2)+'%</td></tr>';
+    realRows+='<tr class="'+(i%2?'a':'')+'"><td class="mu m">'+r.dt+'</td><td class="b bl">'+r.tk+'</td><td>'+r.nm+'</td><td class="r m">'+fm(r.sh)+'</td><td class="r m">'+fm(r.buyAmt)+'</td><td class="r m mu">'+fm(r.bC+r.bT)+'</td><td class="r m b">'+fm(r.tc)+'</td><td class="r m">'+fm(r.sp)+'</td><td class="r m">'+fm(r.sa)+'</td><td class="r m">'+fm(r.gr)+'</td><td class="r m mu">'+fm(r.sC+r.sT)+'</td><td class="r">'+bg(r.net)+'</td><td class="r m '+(r.rr>=0?'gn':'rd')+'">'+r.rr.toFixed(2)+'%</td></tr>';
   });
   // Bank tables (sorted by date)
   let bkInRows='',cI=0;
@@ -2885,7 +2885,7 @@ function rRpt(){
   return '<div style="max-width:1100px" id="rptContent">'+
     '<div style="text-align:center;margin-bottom:20px"><div contenteditable="true" style="font-size:22px;font-weight:700;color:#1e3a5f">'+SITE.short+' 자금운용보고서</div><div style="font-size:11px;color:#64748b;margin-top:2px">'+(recScope()==='all'?'전기간 누적 (제1기~제'+curFY()+'기)':'제'+curFY()+'기 '+fyRange(curFY()).start+' ~ '+fyRange(curFY()).end)+'</div><div style="font-size:13px;color:#64748b;margin-top:4px">'+rptDt()+' 기준</div></div>'+
     '<div class="no-print" style="display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:8px 12px;background:#f8fafc;border:1px solid #e2e6ed;border-radius:6px;flex-wrap:wrap"><span style="font-size:12px;font-weight:600">보고 범위:</span>'+fySelector()+scopeSelector()+'<span style="font-size:11px;color:#64748b">현재 <b>'+scopeLabel()+'</b> 기준으로 3·4번 항목이 집계됩니다</span></div>'+
-    '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="bt" onclick="window.print()">🖨 인쇄 (A4)</button><button class="bt" onclick="exportWord()" style="background:#2563eb">📥 워드 내보내기</button><button class="bt" onclick="saveRptEdits()" style="background:#059669">💾 편집 저장</button><button class="bt gh" onclick="clearRptEdits()">🔄 원본 복원</button></div>'+
+    '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap"><button class="bt" onclick="window.print()">인쇄 (A4)</button><button class="bt" onclick="exportWord()" style="background:#2563eb">워드 내보내기</button><button class="bt" onclick="saveRptEdits()" style="background:#059669">편집 저장</button><button class="bt gh" onclick="clearRptEdits()">원본 복원</button></div>'+
 
     // 1. 총자산내역
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div contenteditable="true" style="font-size:15px;font-weight:700;color:#1e3a5f">1. 총자산내역</div><button class="bt gh no-print" style="font-size:10px" onclick="rptAddRow(\'총자산\')">+ 행추가</button></div>'+
@@ -3041,7 +3041,7 @@ function rSet(){return `<div class="pt">설정</div>
   <div style="margin-top:12px"><button class="bt" onclick="SET.rates.USDJPY=+document.getElementById('r1').value;SET.rates.JPYKRW=+document.getElementById('r2').value;saveS();toast('저장 완료');go('set')">💾 저장</button></div></div>
   <div class="sc"><h4>📄 보고서 기준일</h4><div class="rr"><span>기준일 (비워두면 자동):</span><input id="r3" value="${SET.reportDate}" placeholder="예: 26. 3. 27." style="width:160px"></div>
   <button class="bt" onclick="SET.reportDate=document.getElementById('r3').value;saveS();toast('저장 완료')">💾 저장</button></div>
-  <div class="sc"><h4>☁️ Firebase 동기화</h4>
+  <div class="sc" ${SITE.demo?'hidden':''}><h4>☁️ Firebase 동기화</h4>
   <div style="font-size:11px;margin-bottom:8px" id="fbStatus">${fbReady?'<span style="color:#059669">✅ Firebase 연결됨</span>':'<span style="color:#dc2626">❌ Firebase 미연결 (새로고침 필요)</span>'}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button class="bt" onclick="doFbUpload()" style="background:#d97706">📤 서버에 업로드</button>
@@ -3346,23 +3346,23 @@ function rCashFlow(){
   var maxAbs=1;
   cumData.forEach(function(cd){maxAbs=Math.max(maxAbs,Math.abs(cd.net));});
   var chartH=140,barW=50;
-  var chartHtml='<div style="overflow-x:auto"><svg viewBox="0 0 '+(months.length*barW+60)+' '+(chartH+40)+'" style="width:100%;max-height:180px;font-family:sans-serif">';
+  var chartHtml='<div style="overflow-x:auto"><svg viewBox="0 0 '+(months.length*barW+60)+' '+(chartH+40)+'" style="width:100%;min-width:560px;height:210px">';
   var zeroY=20+chartH/2;
-  chartHtml+='<line x1="40" y1="'+zeroY+'" x2="'+(months.length*barW+50)+'" y2="'+zeroY+'" stroke="#94a3b8" stroke-width="0.5" stroke-dasharray="3,3"/>';
-  chartHtml+='<text x="36" y="'+(zeroY+3)+'" text-anchor="end" fill="#94a3b8" font-size="8">0</text>';
+  chartHtml+='<line x1="40" y1="'+zeroY+'" x2="'+(months.length*barW+50)+'" y2="'+zeroY+'" style="stroke:var(--ink3,#5d6979)" stroke-width="0.5" stroke-dasharray="3,3"/>';
+  chartHtml+='<text x="36" y="'+(zeroY+3)+'" text-anchor="end" style="fill:var(--ink3,#5d6979)" font-size="11">0</text>';
   
   cumData.forEach(function(cd,i){
     var x=45+i*barW;
     var h=maxAbs>0?Math.abs(cd.net)/maxAbs*(chartH/2-10):0;
     var y=cd.net>=0?zeroY-h:zeroY;
-    var color=cd.net>=0?'#059669':'#dc2626';
-    if(h>0) chartHtml+='<rect x="'+(x-12)+'" y="'+y+'" width="24" height="'+h+'" fill="'+color+'" rx="3" opacity="0.8"/>';
+    var color=cd.net>=0?'var(--gain,#177a55)':'var(--loss,#c8281c)';
+    if(h>0) chartHtml+='<rect x="'+(x-12)+'" y="'+y+'" width="24" height="'+h+'" style="fill:'+color+'" rx="3" opacity="0.8"/>';
     if(cd.net!==0){
-      var valY=cd.net>=0?y-4:y+h+10;
+      var valY=cd.net>=0?y-4:y+h+13;
       var val=Math.abs(cd.net)>=100000000?(cd.net/100000000).toFixed(1)+'\u5104':Math.abs(cd.net)>=10000?(cd.net/10000).toFixed(0)+'\u4E07':String(cd.net);
-      chartHtml+='<text x="'+x+'" y="'+valY+'" text-anchor="middle" fill="'+color+'" font-size="7" font-weight="600">'+val+'</text>';
+      chartHtml+='<text x="'+x+'" y="'+valY+'" text-anchor="middle" style="fill:'+color+'" font-size="11" font-weight="600">'+val+'</text>';
     }
-    chartHtml+='<text x="'+x+'" y="'+(chartH+36)+'" text-anchor="middle" fill="#64748b" font-size="8">'+monthLabels[i].slice(0,-1)+'</text>';
+    chartHtml+='<text x="'+x+'" y="'+(chartH+36)+'" text-anchor="middle" style="fill:var(--ink3,#5d6979)" font-size="11">'+monthLabels[i].slice(0,-1)+'</text>';
   });
   chartHtml+='</svg></div>';
   

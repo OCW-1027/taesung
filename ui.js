@@ -50,10 +50,11 @@ setTheme(pref('theme')||'light');
 var _go=go;
 go=function(p){
   if(!pages[p])return;
-  $('#M').classList.toggle('paper',p==='rpt');
+  $('#M').classList.toggle('paper',p==='rpt');$('#M').dataset.p=p;
   _go(p);setNav(p);$('.main').scrollTop=0;
   $('#uFY').innerHTML=fySelector();$$('#uFY option').forEach(function(o){o.textContent=o.textContent.replace(/\s*\(.*/,'');});
   if(p==='slip')afterSlip();
+  if(p==='gl'){var ib=$('#M .ib');if(ib)ib.textContent='제'+curFY()+'기에 늘고 줄어든 금액입니다(전기에서 넘어온 잔액은 재무제표의 대차대조표에서 확인). 계정을 누르면 내역이 나옵니다.';}
   if(p==='jrn')[['jrn_mo','모든 달'],['jrn_acct','모든 계정'],['jrn_vendor','모든 거래처']].forEach(function(x){var e=document.getElementById(x[0]);if(e&&e.options[0])e.options[0].textContent=x[1];});
   if(p==='dash')drawTrend();
 };
@@ -182,7 +183,7 @@ function polish(root){
   if(root.nodeType!==1)return;if(root.hasAttribute('style'))fixStyle(root);$$('[style]',root).forEach(fixStyle);
   var w=document.createTreeWalker(root,4),x,a=[];while((x=w.nextNode()))a.push(x);
   a.forEach(function(t){var s=t.nodeValue,n=s.replace(/¥-(?=[\d,])/g,'-¥').replace(/\(📝\)/g,'');
-    if(n.indexOf('📎')<0){var z=n.replace(EMO,'');if(z.trim()||!n.trim())n=z;else if(/✏/.test(n))n='수정';else if(/📝/.test(n))n='전표';else if(/🗑/.test(n))n='삭제';else if(/[❌✖✕]/.test(n))n='삭제';else if(t.nextSibling)n='';}
+    n=n.replace(/📎\s*/g,'');if(/💰|📭|📂/.test(n)&&n.trim().length<3)n='';{var z=n.replace(EMO,'').replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu,'');if(z.trim()||!n.trim())n=z;else if(/✏/.test(n))n='수정';else if(/📝/.test(n))n='전표';else if(/🗑/.test(n))n='삭제';else if(/[❌✖✕]/.test(n))n='삭제';else if(t.nextSibling)n='';}
     if(n!==s)t.nodeValue=n;});
 }
 new MutationObserver(function(ms){ms.forEach(function(m){if($('#M').classList.contains('paper')&&$('#M').contains(m.target))return;[].forEach.call(m.addedNodes,polish);});}).observe($('#M'),{childList:true,subtree:true});
