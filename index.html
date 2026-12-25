@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" class="locked">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <!-- 홈 화면에 추가하면 주소창 없이 앱처럼 전체 화면으로 실행 -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1e293b">
+<meta name="theme-color" content="#f3f4f8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -16,11 +16,18 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>태성㈜ 재무관리시스템</title>
-<link rel="stylesheet" href="style.css?v=1798200000">
+<link rel="stylesheet" href="style.css?v=1798250000">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard-jp@1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.css">
-<link rel="stylesheet" href="ui.css?v=1798200000">
+<link rel="stylesheet" href="ui.css?v=1798250000">
 </head>
 <body>
+<div id="gate">
+  <div class="a"><div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#fff"/><path d="M10 12.5h20M20 20v9M12.500 24.500V29M27.500 20.500V29" stroke="#2a48e8" stroke-width="4.500" stroke-linecap="round" fill="none"/></svg>태성 재무</div>
+    <svg class="bars" viewBox="0 0 400 300" aria-hidden="true" fill="#fff"><rect x="0" y="210" width="62" height="120" rx="31"/><rect x="84" y="150" width="62" height="180" rx="31"/><rect x="168" y="180" width="62" height="150" rx="31"/><rect x="252" y="90" width="62" height="240" rx="31"/><rect x="336" y="20" width="62" height="310" rx="31"/></svg>
+    <h1>전표에서 보고까지<br>한 곳에서</h1></div>
+  <div class="b"><div><h2>로그인</h2><p>등록된 구글 계정으로 들어갈 수 있습니다.</p>
+    <button class="g-btn" id="gateBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590a14.500 14.500 0 0 1 0-9.180l-7.980-6.190a24 24 0 0 0 0 21.560l7.980-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>Google 계정으로 계속하기</button><p id="gateMsg" role="alert"></p><button id="gateOff">이 기기에 저장된 자료로 열기</button></div></div>
+</div>
 <div class="app">
 <nav class="nav">
   <div class="nav-hd"><h3>재무관리시스템</h3><p>태성주식회사</p><p style="font-size:9px;color:#475569">FY2025</p></div>
@@ -50,6 +57,7 @@
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyChjWfvQhha3oDhnL7OwsK_IoArC9mpIiw",
@@ -63,10 +71,11 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 </script>
 
-<script src="data.js?v=1798200000"></script>
-<script src="lang.js?v=1798200000"></script>
-<script src="app.js?v=1798200000"></script>
-<script src="ui.js?v=1798200000"></script>
+<script src="data.js?v=1798250000"></script>
+<script src="lang.js?v=1798250000"></script>
+<script src="app.js?v=1798250000"></script>
+<script src="ui.js?v=1798250000"></script>
+<script src="auth.js?v=1798250000"></script>
 
 <!-- PIN Lock Screen -->
 <div id="lockScreen" style="display:none!important;position:fixed;inset:0;background:linear-gradient(135deg,#1e293b,#0f172a);z-index:9999;display:flex;align-items:center;justify-content:center">
